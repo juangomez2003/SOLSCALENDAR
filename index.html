@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>solcalendar</title>
+<meta name="claude:search" content="solcalendar is a soft pink weekly planner for au pairs, in Spanish, English and German. A rose ring shows hours worked against a legal weekly limit by country, and the week is laid out as an agenda with each day on a left rail and its shifts as pastel pills on the right. A second screen keeps reminders, free days are marked, and a button exports the week to the phone's own calendar so shifts appear in the native home screen widget. Also known as a shift planner, weekly rota or au pair hours tracker.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="solcalendar">
+<meta name="theme-color" content="#FDF7F9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* solcalendar — rosa y aire. Papel con tinte rosado, tinta ciruela en vez de negro,
+   ocho pasteles de la familia rosa-lila-malva para los tipos de turno.
+   Layout: anillo de horas arriba; la semana como agenda, el día en un raíl a la
+   izquierda y sus turnos a la derecha. */
+:root{
+  --bg:#FDF7F9;
+  --surface:#FFFFFF;
+  --surface-2:#FBEFF3;
+  --ink:#3B2D33;
+  --muted:#7A6670;
+  --faint:#9A8690;
+  --line:#F2E4EA;
+  --line-2:#E7D3DB;
+  --rose:#F3D2DD;
+  --rose-ink:#9B3C5C;
+  --rose-soft:#FCEDF2;
+  --rest:#E0E9E1;
+  --rest-ink:#2F5A37;
+  --warn:#F7D9D2;
+  --warn-ink:#92402A;
+  --f-1:#F6D4DF; --i-1:#93375A;   /* niños mañana  — rosa    */
+  --f-2:#E6DCF2; --i-2:#5B4089;   /* al cole       — lila    */
+  --f-3:#EFD7E9; --i-3:#7B3A6B;   /* recoger       — malva   */
+  --f-4:#FADFD2; --i-4:#93502C;   /* niños tarde   — melocotón */
+  --f-5:#DCDDF0; --i-5:#3F4480;   /* babysitting   — azul lila */
+  --f-6:#DDE8DF; --i-6:#2F5A37;   /* casa          — salvia  */
+  --f-7:#F7ECD0; --i-7:#6B5411;   /* clase         — mantequilla */
+  --f-8:#FBE3EC; --i-8:#A03A62;   /* tiempo libre  — rosa claro */
+  --r:18px;
+  --display:'Fraunces', Georgia, serif;
+  --body:'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1B1418; --surface:#241C21; --surface-2:#2D2129;
+    --ink:#F5EBEF; --muted:#B0A0A8; --faint:#8A7881;
+    --line:#352931; --line-2:#48383F;
+    --rose:#4C2534; --rose-ink:#F6C2D2; --rose-soft:#2E1C24;
+    --rest:#203A26; --rest-ink:#AFD6B5;
+    --warn:#4A251B; --warn-ink:#F4B49D;
+    --f-1:#4B2633; --i-1:#F6BFD0;
+    --f-2:#322A4C; --i-2:#CFC2EE;
+    --f-3:#412840; --i-3:#EEBFE2;
+    --f-4:#4A2E20; --i-4:#F3C3A6;
+    --f-5:#282A4C; --i-5:#BFC2EE;
+    --f-6:#243822; --i-6:#B4D4B6;
+    --f-7:#413516; --i-7:#ECD89C;
+    --f-8:#43232F; --i-8:#F6B9CC;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1B1418; --surface:#241C21; --surface-2:#2D2129;
+  --ink:#F5EBEF; --muted:#B0A0A8; --faint:#8A7881;
+  --line:#352931; --line-2:#48383F;
+  --rose:#4C2534; --rose-ink:#F6C2D2; --rose-soft:#2E1C24;
+  --rest:#203A26; --rest-ink:#AFD6B5;
+  --warn:#4A251B; --warn-ink:#F4B49D;
+  --f-1:#4B2633; --i-1:#F6BFD0;
+  --f-2:#322A4C; --i-2:#CFC2EE;
+  --f-3:#412840; --i-3:#EEBFE2;
+  --f-4:#4A2E20; --i-4:#F3C3A6;
+  --f-5:#282A4C; --i-5:#BFC2EE;
+  --f-6:#243822; --i-6:#B4D4B6;
+  --f-7:#413516; --i-7:#ECD89C;
+  --f-8:#43232F; --i-8:#F6B9CC;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:400 16px/1.55 var(--body); -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(80px + env(safe-area-inset-bottom, 0px));
+}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--rose-ink);outline-offset:2px;border-radius:8px}
+h1,h2{margin:0;text-wrap:balance}
+.sp{flex:1}
+img{max-width:100%}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ---- cabecera ---- */
+.top{
+  position:sticky;top:0;z-index:40;
+  background:color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  padding:calc(14px + env(safe-area-inset-top, 0px)) 22px 14px;
+}
+.top-in{display:flex;align-items:center;gap:12px;max-width:540px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:9px;
+  font-family:var(--display);font-weight:400;font-size:21px;letter-spacing:-.008em}
+.lang{display:flex;gap:2px}
+.lang button{padding:6px 9px;border-radius:9px;font-size:11px;font-weight:700;
+  letter-spacing:.08em;color:var(--faint);min-height:32px}
+.lang button[aria-pressed="true"]{color:var(--rose-ink);background:var(--rose-soft)}
+
+.wrap{max-width:540px;margin:0 auto;padding:6px 22px 24px}
+
+/* ---- anillo de horas ---- */
+.hero{
+  background:var(--surface);border-radius:var(--r);padding:22px 20px;margin-bottom:28px;
+  display:flex;align-items:center;gap:20px;
+  box-shadow:0 1px 2px rgba(59,45,51,.04), 0 12px 32px rgba(59,45,51,.055);
+}
+.ring{width:104px;height:104px;flex:none}
+.ring circle{transition:stroke-dashoffset .5s ease}
+.ring-n{font-family:var(--display);font-weight:300;font-size:27px;letter-spacing:-.02em;
+  fill:var(--ink);font-variant-numeric:tabular-nums}
+.ring-s{font-size:10.5px;font-weight:700;letter-spacing:.1em;fill:var(--muted);
+  font-family:var(--body);text-transform:uppercase}
+.hero-b{min-width:0;flex:1}
+.hero-b h2{font-family:var(--display);font-weight:400;font-size:19px;line-height:1.25;margin-bottom:7px}
+.hero-msg{margin:0;font-size:14px;color:var(--muted);line-height:1.45}
+.hero-msg strong{color:var(--ink);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;
+  background:var(--surface-2);color:var(--muted)}
+.chip.rest{background:var(--rest);color:var(--rest-ink)}
+
+/* ---- la semana como agenda ---- */
+.day{display:flex;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.day:first-child{border-top:0;padding-top:4px}
+.rail{width:52px;flex:none;padding-top:2px}
+.dn{display:block;font-family:var(--display);font-weight:500;font-size:14px;
+  letter-spacing:.02em;line-height:1.2}
+.day.today .dn{color:var(--rose-ink)}
+.dsum{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;
+  font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:5px;height:5px;border-radius:50%;
+  background:var(--rose-ink);vertical-align:middle;margin-left:4px}
+.dbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.b{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  border-radius:13px;padding:11px 14px;min-height:50px}
+.b:active{filter:brightness(.97)}
+.b .bt{font-size:12px;font-weight:700;opacity:.75;min-width:88px;
+  font-variant-numeric:tabular-nums}
+.b .bn{font-size:14.5px;font-weight:600;flex:1;min-width:0}
+.b .bx{display:block;font-size:12px;font-weight:400;opacity:.75}
+.k1{background:var(--f-1);color:var(--i-1)} .k2{background:var(--f-2);color:var(--i-2)}
+.k3{background:var(--f-3);color:var(--i-3)} .k4{background:var(--f-4);color:var(--i-4)}
+.k5{background:var(--f-5);color:var(--i-5)} .k6{background:var(--f-6);color:var(--i-6)}
+.k7{background:var(--f-7);color:var(--i-7)} .k8{background:var(--f-8);color:var(--i-8)}
+.add{
+  display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+  border-radius:13px;padding:11px 14px;min-height:46px;color:var(--faint);
+  font-size:13.5px;border:1.5px dashed var(--line-2);
+}
+.add:active{background:var(--rose-soft);color:var(--rose-ink);border-color:var(--rose)}
+.freep{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;
+  background:var(--rest);color:var(--rest-ink);padding:9px 14px;border-radius:99px;
+  font-size:13.5px;font-weight:600}
+
+/* ---- paneles ---- */
+.panel{background:var(--surface);border-radius:var(--r);padding:20px;margin-bottom:20px;
+  box-shadow:0 1px 2px rgba(59,45,51,.04), 0 12px 32px rgba(59,45,51,.055)}
+.panel h2{font-family:var(--display);font-weight:400;font-size:18px;margin-bottom:14px}
+.sub{margin:-6px 0 15px;font-size:13.5px;color:var(--muted);line-height:1.5}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.field input,.field select{background:var(--surface-2);border:1px solid transparent;
+  border-radius:12px;padding:12px 13px;min-height:48px;width:100%}
+.field input:focus,.field select:focus{border-color:var(--line-2)}
+.hint{font-size:12px;color:var(--muted)}
+.two{display:flex;gap:11px}.two>*{flex:1;min-width:0}
+.sect{font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--faint);margin:0 2px 12px}
+.rem{display:flex;align-items:flex-start;gap:13px;background:var(--surface);
+  border-radius:14px;padding:13px 15px;margin-bottom:8px}
+.rem.done{opacity:.48}.rem.done .rt{text-decoration:line-through}
+.tick{width:25px;height:25px;min-width:25px;border-radius:8px;border:1.8px solid var(--line-2);
+  display:grid;place-items:center;margin-top:1px;color:#fff}
+.tick[aria-pressed="true"]{background:var(--rest-ink);border-color:var(--rest-ink)}
+.rbody{flex:1;min-width:0}
+.rt{font-weight:600;font-size:15px;overflow-wrap:break-word}
+.rw{font-size:12px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.rx{color:var(--faint);padding:3px 2px;font-size:20px;line-height:1}
+
+.btn{width:100%;border-radius:14px;padding:14px 16px;min-height:52px;
+  font-family:var(--display);font-weight:500;font-size:15.5px;
+  display:flex;align-items:center;justify-content:center;gap:9px}
+.btn.primary{background:var(--rose);color:var(--rose-ink)}
+.btn.primary:active{filter:brightness(.96)}
+.btn.ghost{background:var(--surface-2);color:var(--ink)}
+.btn.soft{background:var(--warn);color:var(--warn-ink)}
+.btn+.btn{margin-top:9px}
+.seg{display:flex;gap:7px;flex-wrap:wrap}
+.seg button{background:var(--surface-2);border-radius:12px;padding:10px 15px;
+  font-size:14px;font-weight:600;color:var(--muted);min-height:46px}
+.seg button[aria-pressed="true"]{background:var(--rose);color:var(--rose-ink)}
+.steps{margin:11px 0 0;padding-left:19px;font-size:13.5px;color:var(--muted);line-height:1.65}
+.steps li{margin-bottom:4px}
+.steps strong{color:var(--ink);font-weight:600}
+.note{background:var(--rose-soft);border-radius:12px;padding:12px 14px;
+  font-size:12.5px;line-height:1.5;color:var(--rose-ink);margin-top:13px}
+
+/* ---- pestañas ---- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);
+  padding:8px 14px calc(8px + env(safe-area-inset-bottom, 0px))}
+.tabs-in{display:flex;gap:6px;max-width:540px;margin:0 auto}
+.tabs button{flex:1;border-radius:14px;padding:7px 4px;display:flex;flex-direction:column;
+  align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:var(--faint);
+  min-height:56px;letter-spacing:.03em}
+.tabs button[aria-pressed="true"]{color:var(--rose-ink);background:var(--rose-soft)}
+
+/* ---- hoja ---- */
+.bg{position:fixed;inset:0;z-index:100;background:rgba(45,32,38,.42);
+  display:flex;align-items:flex-end;justify-content:center;animation:f .18s ease}
+@keyframes f{from{opacity:0}to{opacity:1}}
+@keyframes r{from{transform:translateY(18px)}to{transform:translateY(0)}}
+.sheet{background:var(--surface);width:100%;max-width:540px;border-radius:24px 24px 0 0;
+  padding:22px 22px calc(22px + env(safe-area-inset-bottom, 0px));
+  max-height:88vh;overflow-y:auto;animation:r .2s ease}
+.sheet h2{font-family:var(--display);font-weight:400;font-size:20px;margin-bottom:17px}
+.tpl{display:flex;gap:7px;flex-wrap:wrap}
+.tpl button{border-radius:99px;padding:9px 14px;font-size:13px;font-weight:600;
+  min-height:42px;background:var(--surface-2);color:var(--muted)}
+.acts{display:flex;gap:10px;margin-top:4px}.acts .btn{margin-top:0}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <span class="brand">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.1" fill="#C9557B"/>
+        <g stroke="#C9557B" stroke-width="1.85" stroke-linecap="round">
+          <path d="M12 2.9v2.1M12 19v2.1M2.9 12h2.1M19 12h2.1M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M18.4 5.6 16.9 7.1M7.1 16.9 5.6 18.4"/>
+        </g>
+      </svg>
+      solcalendar
+    </span>
+    <span class="sp"></span>
+    <div class="lang" role="group" id="langsw"></div>
+  </div>
+</header>
+
+<main class="wrap" id="view"></main>
+<nav class="tabs" aria-label="Secciones"><div class="tabs-in" id="tabs"></div></nav>
+<div id="modal"></div>
+
+<script>
+/* =======================================================================
+   solcalendar — horario semanal, horas y recordatorios para au pairs.
+   Todo se guarda en el teléfono (localStorage). Sin cuentas, sin servidor.
+   ======================================================================= */
+
+const T = {
+  es:{
+    tabWeek:"Semana", tabRem:"Recordatorios", tabSet:"Ajustes",
+    h:"h", week:"Semana",
+    heroTitle:"Tu semana", heroLimit:"de {n} h",
+    left:"Te quedan <strong>{n}</strong>.", exact:"Justo en tu límite de <strong>{n}</strong>.",
+    over:"Vas <strong>{n}</strong> por encima.",
+    noneYet:"Aún no hay turnos. Toca un día para empezar.",
+    daysOffN:"{n} día libre", daysOffNp:"{n} días libres",
+    blocksN:"{n} turno", blocksNp:"{n} turnos",
+    days:["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"],
+    dshort:["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"],
+    noBlocks:"Añadir turno", freeDay:"Día libre",
+    addBlock:"Nuevo turno", editBlock:"Turno",
+    quick:"Plantillas", from:"Empieza", to:"Termina", day:"Día",
+    note:"Nota (opcional)", notePh:"p. ej. Lea al cole",
+    save:"Guardar", del:"Borrar", cancel:"Cancelar",
+    markFree:"Marcar día libre", unmarkFree:"Quitar día libre",
+    crosses:"Termina al día siguiente",
+    remNew:"Nuevo recordatorio", remWhat:"¿De qué te aviso?",
+    remPh:"p. ej. Comprar el regalo de Mia",
+    remDate:"Día", remTime:"Hora", remAdd:"Añadir recordatorio",
+    remUp:"Pendientes", remDone:"Hechos", remNone:"No tienes recordatorios.",
+    setLang:"Idioma", setCountry:"País",
+    setCountrySub:"Fija el límite legal de horas de tu programa.",
+    setLimit:"Horas por semana", setLimitSub:"Ajústalo a lo que acordaste con tu familia.",
+    homeTitle:"Ponerla en la pantalla de inicio",
+    homeSub:"Para tenerla como una app más, con su icono y sin barras del navegador.",
+    homeIos:"En iPhone",
+    hi1:"Abre este enlace en <strong>Safari</strong>.",
+    hi2:"Toca el botón de compartir, el cuadrado con la flecha hacia arriba.",
+    hi3:"Baja y toca <strong>Añadir a pantalla de inicio</strong>.",
+    hi4:"Toca <strong>Añadir</strong>. Ya tienes el sol en tu pantalla.",
+    homeAnd:"En Android",
+    ha1:"Ábrelo en <strong>Chrome</strong>.",
+    ha2:"Toca los tres puntos de arriba a la derecha.",
+    ha3:"Toca <strong>Añadir a pantalla de inicio</strong>.",
+    calTitle:"Verlo en el calendario del móvil",
+    calSub:"Lleva tus turnos al Calendario del teléfono. Así los ves en el widget de la pantalla de inicio, sin abrir nada.",
+    calBtn:"Añadir a mi calendario", calHow:"Qué pasa al tocarlo",
+    calS1:"Se descarga un archivo con tu semana.",
+    calS2:"Tócalo y el teléfono preguntará si lo añade al <strong>Calendario</strong>. Di que sí.",
+    calS3:"Mantén pulsada la pantalla de inicio, toca <strong>+</strong> y añade el widget de <strong>Calendario</strong>.",
+    calS4:"Listo. Tus turnos se ven siempre.",
+    calNote:"Si cambias el horario, vuelve a tocar el botón para actualizarlo.",
+    backTitle:"Copia de seguridad",
+    backSub:"El teléfono puede borrar los datos de una web que no abres en varios días. Guarda una copia de vez en cuando.",
+    backBtn:"Copiar mis datos", backOk:"Copiado. Pégalo donde puedas guardarlo.",
+    restoreBtn:"Restaurar desde una copia", restorePh:"Pega aquí tu copia",
+    restoreOk:"Datos restaurados.", restoreBad:"No se entiende esa copia. Mira que esté entera.",
+    dlFail:"Aquí no se puede descargar. Abre solcalendar en el navegador del móvil.",
+    tplCare:"Niños mañana", tplSchool:"Al cole", tplPick:"Recoger",
+    tplAfter:"Niños tarde", tplNight:"Babysitting", tplHome:"Casa",
+    tplClass:"Clase de idioma", tplFree:"Tiempo libre", reminder:"Recordatorio"
+  },
+  en:{
+    tabWeek:"Week", tabRem:"Reminders", tabSet:"Settings",
+    h:"h", week:"Week",
+    heroTitle:"Your week", heroLimit:"of {n} h",
+    left:"<strong>{n}</strong> left.", exact:"Right at your limit of <strong>{n}</strong>.",
+    over:"You are <strong>{n}</strong> over.",
+    noneYet:"No shifts yet. Tap a day to start.",
+    daysOffN:"{n} day off", daysOffNp:"{n} days off",
+    blocksN:"{n} shift", blocksNp:"{n} shifts",
+    days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+    dshort:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+    noBlocks:"Add shift", freeDay:"Day off",
+    addBlock:"New shift", editBlock:"Shift",
+    quick:"Templates", from:"Starts", to:"Ends", day:"Day",
+    note:"Note (optional)", notePh:"e.g. Lea to school",
+    save:"Save", del:"Delete", cancel:"Cancel",
+    markFree:"Mark day off", unmarkFree:"Remove day off",
+    crosses:"Ends the next day",
+    remNew:"New reminder", remWhat:"What should I remind you of?",
+    remPh:"e.g. Buy Mia's present",
+    remDate:"Day", remTime:"Time", remAdd:"Add reminder",
+    remUp:"To do", remDone:"Done", remNone:"No reminders yet.",
+    setLang:"Language", setCountry:"Country",
+    setCountrySub:"Sets the legal hour limit for your programme.",
+    setLimit:"Hours per week", setLimitSub:"Adjust it to what you agreed with your family.",
+    homeTitle:"Put it on your home screen",
+    homeSub:"So it sits there like any other app, with its own icon and no browser bars.",
+    homeIos:"On iPhone",
+    hi1:"Open this link in <strong>Safari</strong>.",
+    hi2:"Tap the share button, the square with the arrow pointing up.",
+    hi3:"Scroll down and tap <strong>Add to Home Screen</strong>.",
+    hi4:"Tap <strong>Add</strong>. The sun is on your screen.",
+    homeAnd:"On Android",
+    ha1:"Open it in <strong>Chrome</strong>.",
+    ha2:"Tap the three dots, top right.",
+    ha3:"Tap <strong>Add to Home screen</strong>.",
+    calTitle:"See it in your phone's calendar",
+    calSub:"Send your shifts to the phone's Calendar. Then you see them in the home screen widget, without opening anything.",
+    calBtn:"Add to my calendar", calHow:"What happens when you tap it",
+    calS1:"A file with your week is downloaded.",
+    calS2:"Tap it and the phone asks whether to add it to <strong>Calendar</strong>. Say yes.",
+    calS3:"Press and hold the home screen, tap <strong>+</strong> and add the <strong>Calendar</strong> widget.",
+    calS4:"Done. Your shifts stay visible.",
+    calNote:"If you change your schedule, tap the button again to refresh it.",
+    backTitle:"Backup",
+    backSub:"Phones can clear the data of a web app you have not opened for days. Keep a copy now and then.",
+    backBtn:"Copy my data", backOk:"Copied. Paste it somewhere safe.",
+    restoreBtn:"Restore from a copy", restorePh:"Paste your copy here",
+    restoreOk:"Data restored.", restoreBad:"That copy could not be read. Check it is complete.",
+    dlFail:"Download is not available here. Open solcalendar in your phone browser.",
+    tplCare:"Kids morning", tplSchool:"School run", tplPick:"Pick-up",
+    tplAfter:"Kids afternoon", tplNight:"Babysitting", tplHome:"Housework",
+    tplClass:"Language class", tplFree:"Free time", reminder:"Reminder"
+  },
+  de:{
+    tabWeek:"Woche", tabRem:"Erinnerungen", tabSet:"Einstellungen",
+    h:"Std.", week:"Woche",
+    heroTitle:"Deine Woche", heroLimit:"von {n} Std.",
+    left:"Noch <strong>{n}</strong>.", exact:"Genau an deiner Grenze von <strong>{n}</strong>.",
+    over:"Du bist <strong>{n}</strong> darüber.",
+    noneYet:"Noch keine Dienste. Tippe auf einen Tag.",
+    daysOffN:"{n} freier Tag", daysOffNp:"{n} freie Tage",
+    blocksN:"{n} Dienst", blocksNp:"{n} Dienste",
+    days:["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"],
+    dshort:["Mo","Di","Mi","Do","Fr","Sa","So"],
+    noBlocks:"Dienst hinzufügen", freeDay:"Freier Tag",
+    addBlock:"Neuer Dienst", editBlock:"Dienst",
+    quick:"Vorlagen", from:"Beginn", to:"Ende", day:"Tag",
+    note:"Notiz (optional)", notePh:"z. B. Lea zur Schule",
+    save:"Speichern", del:"Löschen", cancel:"Abbrechen",
+    markFree:"Freien Tag markieren", unmarkFree:"Freien Tag entfernen",
+    crosses:"Endet am nächsten Tag",
+    remNew:"Neue Erinnerung", remWhat:"Woran soll ich dich erinnern?",
+    remPh:"z. B. Geschenk für Mia kaufen",
+    remDate:"Tag", remTime:"Uhrzeit", remAdd:"Erinnerung hinzufügen",
+    remUp:"Offen", remDone:"Erledigt", remNone:"Noch keine Erinnerungen.",
+    setLang:"Sprache", setCountry:"Land",
+    setCountrySub:"Legt die gesetzliche Stundengrenze deines Programms fest.",
+    setLimit:"Stunden pro Woche", setLimitSub:"Passe sie an eure Vereinbarung an.",
+    homeTitle:"Auf den Startbildschirm legen",
+    homeSub:"Damit sie wie jede andere App dort liegt, mit eigenem Symbol und ohne Browserleisten.",
+    homeIos:"Auf dem iPhone",
+    hi1:"Öffne diesen Link in <strong>Safari</strong>.",
+    hi2:"Tippe auf Teilen, das Quadrat mit dem Pfeil nach oben.",
+    hi3:"Scrolle nach unten und tippe auf <strong>Zum Home-Bildschirm</strong>.",
+    hi4:"Tippe auf <strong>Hinzufügen</strong>. Fertig.",
+    homeAnd:"Auf Android",
+    ha1:"Öffne ihn in <strong>Chrome</strong>.",
+    ha2:"Tippe oben rechts auf die drei Punkte.",
+    ha3:"Tippe auf <strong>Zum Startbildschirm hinzufügen</strong>.",
+    calTitle:"Im Kalender des Handys sehen",
+    calSub:"Bring deine Dienste in den Kalender des Handys. Dann siehst du sie im Widget auf dem Startbildschirm.",
+    calBtn:"Zu meinem Kalender hinzufügen", calHow:"Was beim Tippen passiert",
+    calS1:"Eine Datei mit deiner Woche wird geladen.",
+    calS2:"Tippe sie an. Das Handy fragt, ob es sie zum <strong>Kalender</strong> hinzufügt. Sag ja.",
+    calS3:"Halte den Startbildschirm gedrückt, tippe auf <strong>+</strong> und füge das <strong>Kalender</strong>-Widget hinzu.",
+    calS4:"Fertig. Deine Dienste bleiben sichtbar.",
+    calNote:"Wenn du den Plan änderst, tippe den Knopf noch einmal an.",
+    backTitle:"Sicherungskopie",
+    backSub:"Handys löschen die Daten einer Web-App, die du tagelang nicht öffnest. Mach ab und zu eine Kopie.",
+    backBtn:"Meine Daten kopieren", backOk:"Kopiert. Speichere es sicher.",
+    restoreBtn:"Aus einer Kopie wiederherstellen", restorePh:"Kopie hier einfügen",
+    restoreOk:"Daten wiederhergestellt.", restoreBad:"Diese Kopie ist unlesbar. Prüfe, ob sie vollständig ist.",
+    dlFail:"Hier ist kein Download möglich. Öffne solcalendar im Handy-Browser.",
+    tplCare:"Kinder morgens", tplSchool:"Zur Schule", tplPick:"Abholen",
+    tplAfter:"Kinder nachmittags", tplNight:"Babysitting", tplHome:"Haushalt",
+    tplClass:"Sprachkurs", tplFree:"Freizeit", reminder:"Erinnerung"
+  }
+};
+
+const COUNTRIES = [
+  {c:"DE", n:"Alemania · Germany · Deutschland", h:30},
+  {c:"US", n:"Estados Unidos · USA",             h:45},
+  {c:"ES", n:"España · Spain · Spanien",         h:30},
+  {c:"FR", n:"Francia · France · Frankreich",    h:25},
+  {c:"GB", n:"Reino Unido · UK",                 h:30},
+  {c:"NL", n:"Países Bajos · Netherlands",       h:30},
+  {c:"AT", n:"Austria · Österreich",             h:20},
+  {c:"CH", n:"Suiza · Switzerland · Schweiz",    h:30},
+  {c:"IE", n:"Irlanda · Ireland · Irland",       h:30},
+  {c:"--", n:"Otro · Other · Andere",            h:30}
+];
+
+const TPL = [
+  {k:"tplCare",   s:"07:00", e:"09:00", c:"k1"},
+  {k:"tplSchool", s:"08:00", e:"09:00", c:"k2"},
+  {k:"tplPick",   s:"15:00", e:"16:00", c:"k3"},
+  {k:"tplAfter",  s:"16:00", e:"19:00", c:"k4"},
+  {k:"tplNight",  s:"20:00", e:"23:00", c:"k5"},
+  {k:"tplHome",   s:"10:00", e:"12:00", c:"k6"},
+  {k:"tplClass",  s:"10:00", e:"12:00", c:"k7"},
+  {k:"tplFree",   s:"13:00", e:"15:00", c:"k8"}
+];
+const tplOf = k => TPL.find(x => x.k === k) || TPL[0];
+
+const KEY = "solcalendar.v1";
+const DEFAULT = {v:1, lang:null, country:"DE", limit:30, blocks:[], reminders:[], free:[], tab:"week"};
+let S = null, draft = null, toast = null;
+
+const detectLang = () => { const l = (navigator.language||"es").slice(0,2).toLowerCase(); return T[l] ? l : "es"; };
+function load(){
+  let d = null;
+  try{ const raw = localStorage.getItem(KEY); if(raw) d = JSON.parse(raw); }catch(e){}
+  S = Object.assign({}, DEFAULT, d || {});
+  if(!S.lang || !T[S.lang]) S.lang = detectLang();
+  ["blocks","reminders","free"].forEach(k => { if(!Array.isArray(S[k])) S[k] = []; });
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  window.claude?.hot?.snapshot(()=>S);
+}
+const t = k => (T[S.lang] && T[S.lang][k]) ?? T.es[k] ?? k;
+const uid = () => "b" + Date.now().toString(36) + Math.floor(performance.now()*1000%100000).toString(36);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function mins(a, b){
+  const x = a.split(":").map(Number), y = b.split(":").map(Number);
+  let m = (y[0]*60+y[1]) - (x[0]*60+x[1]);
+  if(m <= 0) m += 1440;
+  return m;
+}
+const counts = b => b.tplKey !== "tplFree";
+const dayMins  = d => S.blocks.filter(b => b.day===d && counts(b)).reduce((n,b)=>n+mins(b.start,b.end),0);
+const weekMins = () => S.blocks.filter(counts).reduce((n,b)=>n+mins(b.start,b.end),0);
+function fmtH(m){
+  const h = Math.floor(m/60), r = m%60;
+  return r === 0 ? h+" "+t("h") : h+" "+t("h")+" "+String(r).padStart(2,"0");
+}
+const todayIdx = () => (new Date().getDay()+6)%7;
+
+/* ---------------- vistas ---------------- */
+function render(){
+  document.documentElement.lang = S.lang;
+  document.getElementById("langsw").innerHTML = ["es","en","de"].map(l =>
+    `<button data-lang="${l}" aria-pressed="${S.lang===l}">${l.toUpperCase()}</button>`).join("");
+  document.getElementById("tabs").innerHTML = [
+    ["week", t("tabWeek"), '<path d="M8 3v3M16 3v3M3 10h18"/><rect x="3" y="6" width="18" height="15" rx="2.5"/>'],
+    ["rem",  t("tabRem"),  '<path d="M12 3a6 6 0 0 0-6 6c0 4-1.5 5.5-2 6h16c-.5-.5-2-2-2-6a6 6 0 0 0-6-6ZM10 20a2 2 0 0 0 4 0"/>'],
+    ["set",  t("tabSet"),  '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/>']
+  ].map(([k,l,p]) =>
+    `<button data-tab="${k}" aria-pressed="${S.tab===k}">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>
+      ${esc(l)}</button>`).join("");
+  document.getElementById("view").innerHTML =
+    S.tab === "week" ? viewWeek() : S.tab === "rem" ? viewRem() : viewSet();
+  wire();
+}
+
+function hero(){
+  const m = weekMins(), lim = S.limit*60;
+  const frac = lim > 0 ? Math.min(1, m/lim) : 0;
+  const over = m > lim;
+  const C = 2*Math.PI*46;
+  let msg = over ? t("over").replace("{n}", fmtH(m-lim))
+          : (m === lim && m > 0) ? t("exact").replace("{n}", fmtH(lim))
+          : t("left").replace("{n}", fmtH(lim-m));
+  if(!S.blocks.length) msg = t("noneYet");
+
+  const chips = [];
+  if(S.blocks.length) chips.push(`<span class="chip">${esc((S.blocks.length===1?t("blocksN"):t("blocksNp")).replace("{n}", S.blocks.length))}</span>`);
+  if(S.free.length)   chips.push(`<span class="chip rest">${esc((S.free.length===1?t("daysOffN"):t("daysOffNp")).replace("{n}", S.free.length))}</span>`);
+
+  return `<section class="hero">
+    <svg class="ring" viewBox="0 0 110 110" aria-hidden="true">
+      <circle cx="55" cy="55" r="46" fill="none" stroke="var(--line)" stroke-width="9"/>
+      <circle cx="55" cy="55" r="46" fill="none" stroke="${over?"var(--warn-ink)":"var(--rose-ink)"}"
+        stroke-width="9" stroke-linecap="round" transform="rotate(-90 55 55)"
+        stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-frac)).toFixed(1)}"/>
+      <text class="ring-n" x="55" y="52" text-anchor="middle" dominant-baseline="middle">${esc(fmtH(m))}</text>
+      <text class="ring-s" x="55" y="70" text-anchor="middle" dominant-baseline="middle">${esc(t("week"))}</text>
+    </svg>
+    <div class="hero-b">
+      <h2>${esc(t("heroTitle"))}</h2>
+      <p class="hero-msg">${msg}</p>
+      ${chips.length?`<div class="chips">${chips.join("")}</div>`:""}
+    </div>
+  </section>`;
+}
+
+function viewWeek(){
+  const ti = todayIdx();
+  return hero() + T[S.lang].days.map((name, d) => {
+    const bs = S.blocks.filter(b => b.day===d).sort((a,b)=>a.start.localeCompare(b.start));
+    const free = S.free.includes(d), dm = dayMins(d);
+    return `<section class="day ${d===ti?"today":""}">
+      <div class="rail">
+        <span class="dn">${esc(T[S.lang].dshort[d])}${d===ti?'<span class="dot"></span>':""}</span>
+        ${dm?`<span class="dsum">${esc(fmtH(dm))}</span>`:""}
+      </div>
+      <div class="dbody">
+        ${free?`<span class="freep">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+               stroke-linecap="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+          ${esc(t("freeDay"))}</span>`:""}
+        ${bs.map(b=>`
+          <button class="b ${esc(tplOf(b.tplKey).c)}" data-edit="${esc(b.id)}">
+            <span class="bt">${esc(b.start)} – ${esc(b.end)}</span>
+            <span class="bn">${esc(b.label)}${b.note?`<span class="bx">${esc(b.note)}</span>`:""}</span>
+          </button>`).join("")}
+        ${free?"":`<button class="add" data-add="${d}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          ${esc(t("noBlocks"))}</button>`}
+      </div>
+    </section>`;
+  }).join("");
+}
+
+function whenLabel(r){
+  try{
+    const d = new Date(r.date+"T"+(r.time||"09:00"));
+    const loc = {es:"es-ES", en:"en-GB", de:"de-DE"}[S.lang];
+    return d.toLocaleDateString(loc, {weekday:"short", day:"numeric", month:"short"}) + " · " + (r.time||"");
+  }catch(e){ return (r.date||"")+" "+(r.time||""); }
+}
+
+function viewRem(){
+  const today = new Date().toISOString().slice(0,10);
+  const up = S.reminders.filter(r=>!r.done).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const dn = S.reminders.filter(r=>r.done);
+  const row = r => `<div class="rem ${r.done?"done":""}">
+      <button class="tick" data-tick="${esc(r.id)}" aria-pressed="${!!r.done}" aria-label="${esc(t("remDone"))}">
+        ${r.done?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>':""}
+      </button>
+      <span class="rbody"><span class="rt">${esc(r.text)}</span><span class="rw">${esc(whenLabel(r))}</span></span>
+      <button class="rx" data-remx="${esc(r.id)}" aria-label="${esc(t("del"))}">&times;</button>
+    </div>`;
+  return `<section class="panel">
+      <h2>${esc(t("remNew"))}</h2>
+      <div class="field"><label for="rt">${esc(t("remWhat"))}</label>
+        <input id="rt" type="text" placeholder="${esc(t("remPh"))}" autocomplete="off"></div>
+      <div class="two">
+        <div class="field"><label for="rd">${esc(t("remDate"))}</label><input id="rd" type="date" value="${today}"></div>
+        <div class="field"><label for="rh">${esc(t("remTime"))}</label><input id="rh" type="time" value="09:00"></div>
+      </div>
+      <button class="btn primary" id="remadd">${esc(t("remAdd"))}</button>
+    </section>
+    ${up.length?`<p class="sect">${esc(t("remUp"))}</p>${up.map(row).join("")}`:""}
+    ${(!up.length&&!dn.length)?`<p class="hint" style="margin:0 2px">${esc(t("remNone"))}</p>`:""}
+    ${dn.length?`<p class="sect" style="margin-top:24px">${esc(t("remDone"))}</p>${dn.map(row).join("")}`:""}`;
+}
+
+function viewSet(){
+  return `
+  <section class="panel">
+    <h2>${esc(t("calTitle"))}</h2>
+    <p class="sub">${esc(t("calSub"))}</p>
+    <button class="btn primary" id="ics">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="6" width="18" height="15" rx="2.5"/><path d="M3 10h18M8 3v3M16 3v3M12 13v4M10 15l2 2 2-2"/>
+      </svg>
+      ${esc(t("calBtn"))}
+    </button>
+    <p class="sect" style="margin:18px 2px 0">${esc(t("calHow"))}</p>
+    <ol class="steps"><li>${t("calS1")}</li><li>${t("calS2")}</li><li>${t("calS3")}</li><li>${t("calS4")}</li></ol>
+    <p class="note">${esc(t("calNote"))}</p>
+  </section>
+
+  <section class="panel">
+    <h2>${esc(t("homeTitle"))}</h2>
+    <p class="sub">${esc(t("homeSub"))}</p>
+    <p class="sect" style="margin:0 2px 0">${esc(t("homeIos"))}</p>
+    <ol class="steps"><li>${t("hi1")}</li><li>${t("hi2")}</li><li>${t("hi3")}</li><li>${t("hi4")}</li></ol>
+    <p class="sect" style="margin:18px 2px 0">${esc(t("homeAnd"))}</p>
+    <ol class="steps"><li>${t("ha1")}</li><li>${t("ha2")}</li><li>${t("ha3")}</li></ol>
+  </section>
+
+  <section class="panel">
+    <h2>${esc(t("setLang"))}</h2>
+    <div class="seg">${[["es","Español"],["en","English"],["de","Deutsch"]].map(([l,n])=>
+      `<button data-lang="${l}" aria-pressed="${S.lang===l}">${n}</button>`).join("")}</div>
+  </section>
+
+  <section class="panel">
+    <h2>${esc(t("setCountry"))}</h2>
+    <p class="sub">${esc(t("setCountrySub"))}</p>
+    <div class="field"><select id="country">${COUNTRIES.map(c=>
+      `<option value="${c.c}" ${S.country===c.c?"selected":""}>${esc(c.n)} — ${c.h} ${esc(t("h"))}</option>`).join("")}</select></div>
+    <div class="field" style="margin-bottom:0">
+      <label for="limit">${esc(t("setLimit"))}</label>
+      <input id="limit" type="number" min="1" max="80" step="1" value="${S.limit}" inputmode="numeric">
+      <span class="hint">${esc(t("setLimitSub"))}</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>${esc(t("backTitle"))}</h2>
+    <p class="sub">${esc(t("backSub"))}</p>
+    <button class="btn ghost" id="copy">${esc(t("backBtn"))}</button>
+    <div class="field" style="margin:13px 0 0">
+      <label for="rest">${esc(t("restoreBtn"))}</label>
+      <input id="rest" type="text" placeholder="${esc(t("restorePh"))}" autocomplete="off">
+    </div>
+    ${toast?`<p class="note">${esc(toast)}</p>`:""}
+  </section>`;
+}
+
+/* ---------------- hoja de turno ---------------- */
+function openSheet(d, id){
+  const b = id ? S.blocks.find(x=>x.id===id) : null;
+  draft = b ? Object.assign({}, b)
+            : {id:null, day:d, start:"07:00", end:"09:00", label:t("tplCare"), tplKey:"tplCare", note:""};
+  paintSheet();
+}
+function paintSheet(){
+  const isNew = !draft.id, free = S.free.includes(draft.day);
+  document.getElementById("modal").innerHTML = `
+  <div class="bg" id="bg"><div class="sheet" role="dialog" aria-modal="true"
+       aria-label="${esc(isNew?t("addBlock"):t("editBlock"))}">
+    <h2>${esc(isNew?t("addBlock"):t("editBlock"))}</h2>
+    <div class="field"><label>${esc(t("quick"))}</label>
+      <div class="tpl">${TPL.map(x=>
+        `<button class="${draft.tplKey===x.k?esc(x.c):""}" data-tpl="${x.k}"
+          aria-pressed="${draft.tplKey===x.k}">${esc(t(x.k))}</button>`).join("")}</div></div>
+    <div class="two">
+      <div class="field"><label for="st">${esc(t("from"))}</label><input id="st" type="time" value="${esc(draft.start)}"></div>
+      <div class="field"><label for="en">${esc(t("to"))}</label><input id="en" type="time" value="${esc(draft.end)}"></div>
+    </div>
+    ${draft.end <= draft.start ? `<p class="hint" style="margin:-6px 0 12px;color:var(--rose-ink)">${esc(t("crosses"))}</p>`:""}
+    <div class="field"><label for="dy">${esc(t("day"))}</label><select id="dy">${
+      T[S.lang].days.map((n,i)=>`<option value="${i}" ${draft.day===i?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
+    <div class="field"><label for="nt">${esc(t("note"))}</label>
+      <input id="nt" type="text" value="${esc(draft.note)}" placeholder="${esc(t("notePh"))}" autocomplete="off"></div>
+    <div class="acts">
+      <button class="btn ghost" id="x">${esc(t("cancel"))}</button>
+      <button class="btn primary" id="ok">${esc(t("save"))}</button>
+    </div>
+    ${!isNew?`<button class="btn soft" id="rm">${esc(t("del"))}</button>`:""}
+    <button class="btn ghost" id="fd">${esc(free?t("unmarkFree"):t("markFree"))}</button>
+  </div></div>`;
+  wireSheet();
+}
+const closeSheet = () => { draft = null; document.getElementById("modal").innerHTML = ""; };
+
+function wireSheet(){
+  const m = document.getElementById("modal");
+  const st=m.querySelector("#st"), en=m.querySelector("#en"), dy=m.querySelector("#dy"), nt=m.querySelector("#nt");
+  const sync = () => { draft.start=st.value||"07:00"; draft.end=en.value||"09:00"; draft.day=+dy.value; draft.note=nt.value; };
+  m.querySelectorAll("[data-tpl]").forEach(el => el.addEventListener("click", () => {
+    sync(); const x = tplOf(el.dataset.tpl);
+    draft.tplKey = x.k; draft.label = t(x.k); draft.start = x.s; draft.end = x.e; paintSheet();
+  }));
+  [st,en].forEach(el => el.addEventListener("change", () => { sync(); paintSheet(); }));
+  m.querySelector("#bg").addEventListener("click", e => { if(e.target.id==="bg") closeSheet(); });
+  m.querySelector("#x").addEventListener("click", closeSheet);
+  m.querySelector("#ok").addEventListener("click", () => {
+    sync();
+    if(draft.id){ const i = S.blocks.findIndex(b=>b.id===draft.id); if(i>-1) S.blocks[i] = Object.assign({}, draft); }
+    else { draft.id = uid(); S.blocks.push(Object.assign({}, draft)); }
+    save(); closeSheet(); render();
+  });
+  const rm = m.querySelector("#rm");
+  if(rm) rm.addEventListener("click", () => {
+    S.blocks = S.blocks.filter(b=>b.id!==draft.id); save(); closeSheet(); render();
+  });
+  m.querySelector("#fd").addEventListener("click", () => {
+    sync(); const d = draft.day;
+    S.free = S.free.includes(d) ? S.free.filter(x=>x!==d) : S.free.concat([d]);
+    save(); closeSheet(); render();
+  });
+}
+
+/* ---------------- calendario .ics ---------------- */
+const BYDAY = ["MO","TU","WE","TH","FR","SA","SU"];
+const icsEsc = s => String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+function fold(line){
+  if(new TextEncoder().encode(line).length <= 75) return line;
+  let out = "", chunk = "", cur = 0;
+  for(const ch of line){
+    const n = new TextEncoder().encode(ch).length;
+    if(cur + n > (out ? 74 : 75)){ out += chunk + "\r\n "; chunk = ""; cur = 1; }
+    chunk += ch; cur += n;
+  }
+  return out + chunk;
+}
+const pad = n => String(n).padStart(2,"0");
+const stampUTC = d => d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+"T"+
+                      pad(d.getUTCHours())+pad(d.getUTCMinutes())+pad(d.getUTCSeconds())+"Z";
+function localStamp(d, hhmm){
+  const [h,mi] = hhmm.split(":").map(Number);
+  return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(h)+pad(mi)+"00";
+}
+function nextDateFor(day){
+  const t0 = new Date(); t0.setHours(0,0,0,0);
+  const d = new Date(t0); d.setDate(t0.getDate() + ((day - todayIdx() + 7) % 7));
+  return d;
+}
+function buildICS(){
+  const L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//solcalendar//ES//EN","CALSCALE:GREGORIAN",
+             "METHOD:PUBLISH","X-WR-CALNAME:solcalendar","X-APPLE-CALENDAR-COLOR:#C9557B"];
+  const now = stampUTC(new Date());
+  // Hora flotante a propósito: las 7:00 siguen siendo las 7:00 aunque cambie la hora o viaje de país.
+  S.blocks.forEach(b => {
+    const d0 = nextDateFor(b.day);
+    const dEnd = new Date(d0); if(b.end <= b.start) dEnd.setDate(d0.getDate()+1);
+    L.push("BEGIN:VEVENT", "UID:"+b.id+"@solcalendar", "DTSTAMP:"+now,
+      "DTSTART:"+localStamp(d0, b.start), "DTEND:"+localStamp(dEnd, b.end),
+      "RRULE:FREQ=WEEKLY;BYDAY="+BYDAY[b.day], "SUMMARY:"+icsEsc(b.label));
+    if(b.note) L.push("DESCRIPTION:"+icsEsc(b.note));
+    L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(b.label),"TRIGGER:-PT15M","END:VALARM","END:VEVENT");
+  });
+  S.reminders.filter(r => !r.done && r.date).forEach(r => {
+    const d = new Date(r.date+"T00:00:00");
+    const [h,mi] = (r.time||"09:00").split(":").map(Number);
+    const e = new Date(d); e.setHours(h, mi+15, 0, 0);
+    L.push("BEGIN:VEVENT", "UID:"+r.id+"@solcalendar", "DTSTAMP:"+now,
+      "DTSTART:"+localStamp(d, r.time||"09:00"),
+      "DTEND:"+localStamp(e, pad(e.getHours())+":"+pad(e.getMinutes())),
+      "SUMMARY:"+icsEsc(t("reminder")+": "+r.text),
+      "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(r.text),"TRIGGER:PT0S","END:VALARM","END:VEVENT");
+  });
+  L.push("END:VCALENDAR");
+  return L.map(fold).join("\r\n")+"\r\n";
+}
+async function downloadICS(){
+  const text = buildICS();
+  const dl = await window.claude?.use?.("downloads");
+  if(dl){
+    try{ await dl.save({filename:"solcalendar.ics", data:new TextEncoder().encode(text)}); return; }catch(e){}
+  }
+  try{
+    const url = URL.createObjectURL(new Blob([text], {type:"text/calendar;charset=utf-8"}));
+    const a = document.createElement("a");
+    a.href = url; a.download = "solcalendar.ics"; document.body.appendChild(a); a.click();
+    a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  }catch(e){ toast = t("dlFail"); render(); }
+}
+
+/* ---------------- eventos ---------------- */
+function wire(){
+  document.querySelectorAll("[data-lang]").forEach(el => el.addEventListener("click", () => {
+    S.lang = el.dataset.lang;
+    S.blocks.forEach(b => { if(b.tplKey) b.label = t(b.tplKey); });
+    save(); render();
+  }));
+  document.querySelectorAll("[data-tab]").forEach(el => el.addEventListener("click", () => {
+    S.tab = el.dataset.tab; toast = null; save(); render(); window.scrollTo(0,0);
+  }));
+  document.querySelectorAll("[data-add]").forEach(el => el.addEventListener("click", ()=>openSheet(+el.dataset.add, null)));
+  document.querySelectorAll("[data-edit]").forEach(el => el.addEventListener("click", ()=>openSheet(null, el.dataset.edit)));
+
+  const ra = document.getElementById("remadd");
+  if(ra) ra.addEventListener("click", () => {
+    const i = document.getElementById("rt"), txt = i.value.trim();
+    if(!txt){ i.focus(); return; }
+    S.reminders.push({id:uid(), text:txt,
+      date:document.getElementById("rd").value, time:document.getElementById("rh").value, done:false});
+    save(); render();
+  });
+  document.querySelectorAll("[data-tick]").forEach(el => el.addEventListener("click", () => {
+    const r = S.reminders.find(x=>x.id===el.dataset.tick); if(r){ r.done = !r.done; save(); render(); }
+  }));
+  document.querySelectorAll("[data-remx]").forEach(el => el.addEventListener("click", () => {
+    S.reminders = S.reminders.filter(x=>x.id!==el.dataset.remx); save(); render();
+  }));
+
+  const co = document.getElementById("country");
+  if(co) co.addEventListener("change", () => {
+    S.country = co.value;
+    const c = COUNTRIES.find(x=>x.c===co.value); if(c) S.limit = c.h;
+    save(); render();
+  });
+  const li = document.getElementById("limit");
+  if(li) li.addEventListener("change", () => {
+    const n = parseInt(li.value,10);
+    S.limit = (isFinite(n) && n>0) ? Math.min(80,n) : 30; save(); render();
+  });
+  const ic = document.getElementById("ics"); if(ic) ic.addEventListener("click", downloadICS);
+
+  const cp = document.getElementById("copy");
+  if(cp) cp.addEventListener("click", async () => {
+    try{ await navigator.clipboard.writeText(JSON.stringify(S)); toast = t("backOk"); }
+    catch(e){ toast = JSON.stringify(S); }
+    render();
+  });
+  const rs = document.getElementById("rest");
+  if(rs) rs.addEventListener("change", () => {
+    try{
+      const d = JSON.parse(rs.value);
+      if(!d || typeof d !== "object" || !Array.isArray(d.blocks)) throw 0;
+      S = Object.assign({}, DEFAULT, d); toast = t("restoreOk"); save(); render();
+    }catch(e){ toast = t("restoreBad"); render(); }
+  });
+}
+
+/* ---------------- arranque ---------------- */
+function start(hot){
+  load();
+  if(hot && Array.isArray(hot.blocks)) S = Object.assign(S, hot);
+  render();
+}
+if(window.claude?.hot?.ready) window.claude.hot.ready(start); else start(null);
+window.claude?.hot?.snapshot?.(()=>S);
+
+addEventListener("claude:export", e => {
+  const rows = [];
+  T[S.lang].days.forEach((n,d) => {
+    S.blocks.filter(b=>b.day===d).sort((a,b)=>a.start.localeCompare(b.start))
+      .forEach(b => rows.push({[t("day")]:n, [t("from")]:b.start, [t("to")]:b.end,
+                               [t("quick")]:b.label, [t("note")]:b.note||""}));
+    if(S.free.includes(d)) rows.push({[t("day")]:n, [t("from")]:"", [t("to")]:"",
+                                      [t("quick")]:t("freeDay"), [t("note")]:""});
+  });
+  e.detail.setRows("#view", rows);
+});
+</script>
+</body>
+</html>
