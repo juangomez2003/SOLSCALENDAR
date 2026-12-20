@@ -87,7 +87,8 @@ h1{margin:0}
   backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
   padding:calc(9px + env(safe-area-inset-top, 0px)) 18px 9px}
 .nav-in{display:flex;align-items:center;gap:10px;max-width:520px;margin:0 auto;min-height:38px}
-.nav-t{font-size:17px;font-weight:600;letter-spacing:-.02em}
+.nav-t{font-size:17px;font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.nav-t svg{flex:none}
 .lang{display:flex;background:var(--fill);border-radius:10px;padding:3px}
 .lang button{padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;
   color:var(--ink-2);min-height:30px}
@@ -212,7 +213,15 @@ h1{margin:0}
 
 <header class="nav">
   <div class="nav-in">
-    <span class="nav-t">solcalendar</span>
+    <span class="nav-t">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.1" fill="var(--rose-ink)"/>
+        <g stroke="var(--rose-ink)" stroke-width="1.9" stroke-linecap="round">
+          <path d="M12 2.9v2.1M12 19v2.1M2.9 12h2.1M19 12h2.1M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M18.4 5.6 16.9 7.1M7.1 16.9 5.6 18.4"/>
+        </g>
+      </svg>
+      solcalendar
+    </span>
     <span class="sp"></span>
     <div class="lang" role="group" id="langsw"></div>
   </div>
