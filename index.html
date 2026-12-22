@@ -250,6 +250,8 @@ const T = {
     todayTag:"Hoy", edit:"Editar", addShift:"Añadir turno", freeDay:"Día libre",
     newShift:"Nuevo turno", editShift:"Turno",
     templates:"Tipo", from:"Empieza", to:"Termina", day:"Día",
+    at:"A las", hasEnd:"Dura un rato",
+    hasEndOff:"Un apunte a una hora concreta, sin duración.",
     name:"Nombre", namePh:"p. ej. Trabajo Cindy",
     note:"Nota", notePh:"p. ej. Salir 11:10",
     counts:"Cuenta en mis horas",
@@ -294,6 +296,8 @@ const T = {
     todayTag:"Today", edit:"Edit", addShift:"Add shift", freeDay:"Day off",
     newShift:"New shift", editShift:"Shift",
     templates:"Type", from:"Starts", to:"Ends", day:"Day",
+    at:"At", hasEnd:"Lasts a while",
+    hasEndOff:"A note at one exact time, with no duration.",
     name:"Name", namePh:"e.g. Work with Cindy",
     note:"Note", notePh:"e.g. Leave at 11:10",
     counts:"Counts in my hours",
@@ -338,6 +342,8 @@ const T = {
     todayTag:"Heute", edit:"Ändern", addShift:"Dienst hinzufügen", freeDay:"Freier Tag",
     newShift:"Neuer Dienst", editShift:"Dienst",
     templates:"Art", from:"Beginn", to:"Ende", day:"Tag",
+    at:"Um", hasEnd:"Dauert eine Weile",
+    hasEndOff:"Ein Eintrag zu einer genauen Uhrzeit, ohne Dauer.",
     name:"Name", namePh:"z. B. Arbeit bei Cindy",
     note:"Notiz", notePh:"z. B. Losfahren 11:10",
     counts:"Zählt zu meinen Stunden",
@@ -417,30 +423,33 @@ const icon = (g, sz) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" f
    nada guardado; a partir de ahí manda lo que ella edite. */
 const SEED = {
   country:"US", limit:45, free:[5,6],
+  /* end:"" = un momento puntual, no un rango. Se respeta tal cual lo dio ella:
+     donde escribió dos horas hay rango, donde escribió una hay momento. */
   blocks:[
-    {id:"s01", day:0, start:"10:00", end:"18:00", tplKey:"tplWork",  label:"Trabajo Cindy",        custom:true, count:true,  note:""},
-    {id:"s02", day:0, start:"18:30", end:"20:00", tplKey:"tplClass", label:"Clases con Karleen",   custom:true, count:false, note:""},
+    {id:"s01", day:0, start:"10:00", end:"18:00", tplKey:"tplWork",  label:"Trabajo Cindy",       custom:true, count:true,  note:""},
+    {id:"s02", day:0, start:"18:30", end:"20:00", tplKey:"tplClass", label:"Clases con Karleen",  custom:true, count:false, note:""},
 
-    {id:"s03", day:1, start:"09:00", end:"10:00", tplKey:"tplClass", label:"Español con Adriana",  custom:true, count:false, note:""},
-    {id:"s04", day:1, start:"11:00", end:"21:00", tplKey:"tplWork",  label:"Trabajo Cindy",        custom:true, count:true,  note:""},
-    {id:"s05", day:1, start:"11:10", end:"12:10", tplKey:"tplRide",  label:"Gym con Sherry",       custom:true, count:false, note:"Salir 11:10"},
-    {id:"s06", day:1, start:"18:00", end:"18:45", tplKey:"tplAfter", label:"Bañar a las niñas",    custom:true, count:false, note:""},
+    {id:"s03", day:1, start:"09:00", end:"10:00", tplKey:"tplClass", label:"Español con Adriana", custom:true, count:false, note:""},
+    {id:"s04", day:1, start:"11:00", end:"21:00", tplKey:"tplWork",  label:"Trabajo Cindy",       custom:true, count:true,  note:""},
+    {id:"s05", day:1, start:"11:10", end:"",      tplKey:"tplRide",  label:"Salir al gym con Sherry", custom:true, count:false, note:""},
+    {id:"s06", day:1, start:"18:00", end:"",      tplKey:"tplAfter", label:"Bañar a las niñas",   custom:true, count:false, note:""},
 
-    {id:"s07", day:2, start:"10:00", end:"18:00", tplKey:"tplWork",  label:"Trabajo Cindy",        custom:true, count:true,  note:""},
-    {id:"s08", day:2, start:"10:50", end:"12:00", tplKey:"tplRide",  label:"Sherry a danza",       custom:true, count:false, note:"Salir 10:50 · clase 11–12"},
-    {id:"s09", day:2, start:"11:00", end:"12:00", tplKey:"tplClass", label:"Italiano SOL",         custom:true, count:false, note:""},
-    {id:"s10", day:2, start:"17:20", end:"18:00", tplKey:"tplRide",  label:"Clark a Ken's gym",    custom:true, count:false, note:"Salir 17:20"},
-    {id:"s11", day:2, start:"18:30", end:"20:00", tplKey:"tplClass", label:"Clases con Karleen",   custom:true, count:false, note:""},
+    {id:"s07", day:2, start:"10:00", end:"18:00", tplKey:"tplWork",  label:"Trabajo Cindy",       custom:true, count:true,  note:""},
+    {id:"s08", day:2, start:"10:50", end:"",      tplKey:"tplRide",  label:"Salir: Sherry a danza", custom:true, count:false, note:""},
+    {id:"s09", day:2, start:"11:00", end:"12:00", tplKey:"tplRide",  label:"Danza de Sherry",     custom:true, count:false, note:""},
+    {id:"s10", day:2, start:"11:00", end:"12:00", tplKey:"tplClass", label:"Italiano SOL",        custom:true, count:false, note:""},
+    {id:"s11", day:2, start:"17:20", end:"",      tplKey:"tplRide",  label:"Salir: Clark a Ken's gym", custom:true, count:false, note:""},
+    {id:"s12", day:2, start:"18:30", end:"20:00", tplKey:"tplClass", label:"Clases con Karleen",  custom:true, count:false, note:""},
 
-    {id:"s12", day:3, start:"09:00", end:"10:00", tplKey:"tplClass", label:"Español con Adriana",  custom:true, count:false, note:""},
-    {id:"s13", day:3, start:"11:00", end:"21:00", tplKey:"tplWork",  label:"Trabajo Cindy",        custom:true, count:true,  note:""},
-    {id:"s14", day:3, start:"11:10", end:"12:10", tplKey:"tplRide",  label:"Sherry al gym",        custom:true, count:false, note:"Salir 11:10"},
-    {id:"s15", day:3, start:"12:30", end:"13:30", tplKey:"tplClass", label:"Italiano SOL",         custom:true, count:false, note:""},
-    {id:"s16", day:3, start:"14:10", end:"15:00", tplKey:"tplRide",  label:"Recoger a Sherry",     custom:true, count:false, note:"Salir 14:10"},
-    {id:"s17", day:3, start:"18:00", end:"18:45", tplKey:"tplAfter", label:"Bañar a las niñas",    custom:true, count:false, note:""},
+    {id:"s13", day:3, start:"09:00", end:"10:00", tplKey:"tplClass", label:"Español con Adriana", custom:true, count:false, note:""},
+    {id:"s14", day:3, start:"11:00", end:"21:00", tplKey:"tplWork",  label:"Trabajo Cindy",       custom:true, count:true,  note:""},
+    {id:"s15", day:3, start:"11:10", end:"",      tplKey:"tplRide",  label:"Sherry a clase de gym", custom:true, count:false, note:""},
+    {id:"s16", day:3, start:"12:30", end:"",      tplKey:"tplClass", label:"Italiano SOL",        custom:true, count:false, note:""},
+    {id:"s17", day:3, start:"14:10", end:"",      tplKey:"tplRide",  label:"Salir a recoger a Sherry", custom:true, count:false, note:""},
+    {id:"s18", day:3, start:"18:00", end:"",      tplKey:"tplAfter", label:"Bañar a las niñas",   custom:true, count:false, note:""},
 
-    {id:"s18", day:4, start:"10:00", end:"18:00", tplKey:"tplWork",  label:"Trabajo Cindy",        custom:true, count:true,  note:"Día tranquilo en casa"},
-    {id:"s19", day:4, start:"19:00", end:"20:00", tplKey:"tplClass", label:"Italiano SOL",         custom:true, count:false, note:""}
+    {id:"s19", day:4, start:"10:00", end:"18:00", tplKey:"tplWork",  label:"Trabajo Cindy",       custom:true, count:true,  note:"Día tranquilo en casa"},
+    {id:"s20", day:4, start:"19:00", end:"",      tplKey:"tplClass", label:"Italiano SOL",        custom:true, count:false, note:""}
   ]
 };
 
@@ -473,12 +482,13 @@ const uid = () => "b" + Date.now().toString(36) + Math.floor(performance.now()*1
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function mins(a, b){
+  if(!a || !b) return 0;                    // un momento puntual no dura nada
   const x = a.split(":").map(Number), y = b.split(":").map(Number);
   let m = (y[0]*60+y[1]) - (x[0]*60+x[1]);
-  if(m <= 0) m += 1440;
+  if(m <= 0) m += 1440;                     // cruza medianoche
   return m;
 }
-const counts = b => b.count !== false;
+const counts = b => !!b.end && b.count !== false;
 const dayMins  = d => S.blocks.filter(b => b.day===d && counts(b)).reduce((n,b)=>n+mins(b.start,b.end),0);
 const weekMins = () => S.blocks.filter(counts).reduce((n,b)=>n+mins(b.start,b.end),0);
 function fmtH(m){
@@ -487,6 +497,10 @@ function fmtH(m){
 }
 const todayIdx = () => (new Date().getDay()+6)%7;
 const dayBlocks = d => S.blocks.filter(b=>b.day===d).sort((a,b)=>a.start.localeCompare(b.start));
+function addHour(hhmm){                      // al darle duración, propone una hora
+  const [h,m] = (hhmm||"09:00").split(":").map(Number);
+  return String((h+1)%24).padStart(2,"0") + ":" + String(m).padStart(2,"0");
+}
 
 /* ---------------- vistas ---------------- */
 function render(){
@@ -538,7 +552,8 @@ function strip(){
       aria-label="${esc(T[S.lang].days[d])}">
       <span class="sd-n">${esc(n)}</span>
       <span class="sd-b">${free?`<span class="sd-f"></span>`
-        : bs.slice(0,4).map(b=>`<i style="background:var(${esc(tplOf(b.tplKey).f)})"></i>`).join("")}</span>
+        : bs.slice(0,4).map(b=>`<i style="background:var(${esc(tplOf(b.tplKey).f)});${
+            b.end?"":"width:8px"}"></i>`).join("")}</span>
     </button>`;
   }).join("") + `</div>`;
 }
@@ -564,7 +579,7 @@ function viewWeek(){
               <span class="tile" style="background:var(${esc(x.f)});color:var(${esc(x.i)})">${icon(x.g,19)}</span>
               <span class="rl">
                 <span class="rt">${esc(b.label)}</span>
-                <span class="rs">${esc(b.start)} – ${esc(b.end)}${b.note?" · "+esc(b.note):""}</span>
+                <span class="rs">${esc(b.start)}${b.end?" – "+esc(b.end):""}${b.note?" · "+esc(b.note):""}</span>
               </span><span class="chev">&#8250;</span>
             </button>`;}).join("")}
           <button class="row add" data-add="${d}">
@@ -669,7 +684,7 @@ function openSheet(d, id){
   paintSheet();
 }
 function paintSheet(){
-  const isNew = !draft.id, on = draft.count !== false;
+  const isNew = !draft.id, hasEnd = !!draft.end, on = draft.count !== false;
   document.getElementById("modal").innerHTML = `
   <div class="bg" id="bg"><div class="sheet" role="dialog" aria-modal="true"
        aria-label="${esc(isNew?t("newShift"):t("editShift"))}">
@@ -683,19 +698,24 @@ function paintSheet(){
     <div class="card">
       <div class="frow"><label for="nm">${esc(t("name"))}</label>
         <input id="nm" type="text" value="${esc(draft.label)}" placeholder="${esc(t("namePh"))}" autocomplete="off"></div>
-      <div class="frow"><label for="st">${esc(t("from"))}</label><input id="st" type="time" value="${esc(draft.start)}"></div>
-      <div class="frow"><label for="en">${esc(t("to"))}</label><input id="en" type="time" value="${esc(draft.end)}"></div>
+      <div class="frow"><label for="st">${esc(hasEnd?t("from"):t("at"))}</label>
+        <input id="st" type="time" value="${esc(draft.start)}"></div>
+      <div class="frow"><label style="min-width:0;flex:1">${esc(t("hasEnd"))}</label>
+        <button class="sw" id="he" aria-pressed="${hasEnd}" aria-label="${esc(t("hasEnd"))}"><i></i></button></div>
+      ${hasEnd?`<div class="frow"><label for="en">${esc(t("to"))}</label>
+        <input id="en" type="time" value="${esc(draft.end)}"></div>`:""}
       <div class="frow"><label for="dy">${esc(t("day"))}</label><select id="dy">${
         T[S.lang].days.map((n,i)=>`<option value="${i}" ${draft.day===i?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
       <div class="frow"><label for="nt">${esc(t("note"))||"Nota"}</label>
         <input id="nt" type="text" value="${esc(draft.note)}" placeholder="${esc(t("notePh"))||""}" autocomplete="off"></div>
     </div>
-    <div class="card">
+    ${hasEnd?`<div class="card">
       <div class="frow"><label style="min-width:0;flex:1">${esc(t("counts"))}</label>
         <button class="sw" id="cnt" aria-pressed="${on}" aria-label="${esc(t("counts"))}"><i></i></button></div>
     </div>
     <p class="note" style="margin:-8px 0 12px">${esc(on?t("countsOn"):t("countsOff"))}</p>
-    ${draft.end <= draft.start ? `<p class="note" style="margin:-8px 0 12px">${esc(t("crosses"))}</p>`:""}
+    ${draft.end <= draft.start ? `<p class="note" style="margin:-8px 0 12px">${esc(t("crosses"))}</p>`:""}`
+    :`<p class="note" style="margin:-8px 0 12px">${esc(t("hasEndOff"))}</p>`}
     <button class="btn fill" id="ok">${esc(t("save"))}</button>
     ${!isNew?`<button class="btn red" id="rm">${esc(t("del"))}</button>`:""}
     <button class="btn" id="x">${esc(t("cancel"))}</button>
@@ -755,21 +775,32 @@ function wireSheet(){
   const nm=m.querySelector("#nm"), st=m.querySelector("#st"), en=m.querySelector("#en"),
         dy=m.querySelector("#dy"), nt=m.querySelector("#nt");
   const sync = () => {
-    draft.start = st.value||"00:00"; draft.end = en.value||"00:00";
+    draft.start = st.value || "00:00";
+    draft.end = en ? (en.value || "") : "";      // sin campo de fin, es un momento
     draft.day = +dy.value; draft.note = nt.value;
     const txt = nm.value.trim();
-    if(txt && txt !== t(draft.tplKey)){ draft.label = txt; draft.custom = true; }
-    else if(txt){ draft.label = txt; }
+    if(txt){
+      if(txt !== t(draft.tplKey)) draft.custom = true;
+      draft.label = txt;
+    }
   };
   m.querySelectorAll("[data-tpl]").forEach(el => el.addEventListener("click", () => {
     sync(); const x = tplOf(el.dataset.tpl);
     const wasGeneric = !draft.custom;
-    draft.tplKey = x.k; draft.start = x.s; draft.end = x.e; draft.count = x.count;
+    draft.tplKey = x.k; draft.count = x.count;
+    if(draft.end){ draft.start = x.s; draft.end = x.e; }   // un momento sigue siendo un momento
     if(wasGeneric) draft.label = t(x.k);
     paintSheet();
   }));
-  [st,en].forEach(el => el.addEventListener("change", () => { sync(); paintSheet(); }));
-  m.querySelector("#cnt").addEventListener("click", () => {
+  [st, en].filter(Boolean).forEach(el =>
+    el.addEventListener("change", () => { sync(); paintSheet(); }));
+  m.querySelector("#he").addEventListener("click", () => {
+    sync();
+    draft.end = draft.end ? "" : addHour(draft.start);
+    paintSheet();
+  });
+  const cnt = m.querySelector("#cnt");
+  if(cnt) cnt.addEventListener("click", () => {
     sync(); draft.count = draft.count === false; paintSheet();
   });
   m.querySelector("#bg").addEventListener("click", e => { if(e.target.id==="bg") closeSheet(); });
@@ -813,6 +844,11 @@ function nextDateFor(day){
   const d = new Date(t0); d.setDate(t0.getDate() + ((day - todayIdx() + 7) % 7));
   return d;
 }
+function addQuarter(hhmm){                   // duración mínima para un momento en el .ics
+  const [h,m] = (hhmm||"09:00").split(":").map(Number);
+  const tot = (h*60 + m + 15) % 1440;
+  return String(Math.floor(tot/60)).padStart(2,"0") + ":" + String(tot%60).padStart(2,"0");
+}
 function buildICS(){
   const L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//solcalendar//ES//EN","CALSCALE:GREGORIAN",
              "METHOD:PUBLISH","X-WR-CALNAME:solcalendar","X-APPLE-CALENDAR-COLOR:#A33D63"];
@@ -820,12 +856,16 @@ function buildICS(){
   // Hora flotante a propósito: las 7:00 siguen siendo las 7:00 aunque cambie la hora o viaje de país.
   S.blocks.forEach(b => {
     const d0 = nextDateFor(b.day);
-    const dEnd = new Date(d0); if(b.end <= b.start) dEnd.setDate(d0.getDate()+1);
+    // Un momento puntual sale como evento de 15 min con el aviso justo a esa hora;
+    // un rango, con su fin real y el aviso 15 min antes.
+    const end = b.end || addQuarter(b.start);
+    const dEnd = new Date(d0); if(end <= b.start) dEnd.setDate(d0.getDate()+1);
     L.push("BEGIN:VEVENT", "UID:"+b.id+"@solcalendar", "DTSTAMP:"+now,
-      "DTSTART:"+localStamp(d0, b.start), "DTEND:"+localStamp(dEnd, b.end),
+      "DTSTART:"+localStamp(d0, b.start), "DTEND:"+localStamp(dEnd, end),
       "RRULE:FREQ=WEEKLY;BYDAY="+BYDAY[b.day], "SUMMARY:"+icsEsc(b.label));
     if(b.note) L.push("DESCRIPTION:"+icsEsc(b.note));
-    L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(b.label),"TRIGGER:-PT15M","END:VALARM","END:VEVENT");
+    L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(b.label),
+      "TRIGGER:"+(b.end?"-PT15M":"PT0S"),"END:VALARM","END:VEVENT");
   });
   S.reminders.filter(r => !r.done && r.date).forEach(r => {
     const d = new Date(r.date+"T00:00:00");
