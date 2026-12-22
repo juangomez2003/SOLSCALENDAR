@@ -257,6 +257,9 @@ const T = {
     counts:"Cuenta en mis horas",
     countsOn:"Suma a tu total de la semana.",
     countsOff:"No suma. Úsalo para recados dentro del turno o para tus clases.",
+    job2:"Es de otro trabajo",
+    job2On:"Se cuenta aparte. El tope legal es solo del trabajo con tu familia anfitriona.",
+    plusOther:"Y {a} en otro trabajo, aparte. En total, {b}.",
     save:"Guardar", del:"Borrar turno", cancel:"Cancelar", done:"Hecho",
     markFree:"Marcar como día libre", unmarkFree:"Quitar día libre",
     copyTo:"Copiar los turnos a", clearDay:"Vaciar el día",
@@ -303,6 +306,9 @@ const T = {
     counts:"Counts in my hours",
     countsOn:"Adds to your weekly total.",
     countsOff:"Does not add. Use it for errands inside a shift, or your own classes.",
+    job2:"This is another job",
+    job2On:"Counted separately. The legal cap covers only the work for your host family.",
+    plusOther:"Plus {a} in another job, counted separately. {b} altogether.",
     save:"Save", del:"Delete shift", cancel:"Cancel", done:"Done",
     markFree:"Mark as day off", unmarkFree:"Remove day off",
     copyTo:"Copy the shifts to", clearDay:"Clear this day",
@@ -349,6 +355,9 @@ const T = {
     counts:"Zählt zu meinen Stunden",
     countsOn:"Zählt zu deiner Wochensumme.",
     countsOff:"Zählt nicht. Für Wege im Dienst oder deine eigenen Kurse.",
+    job2:"Gehört zu einem anderen Job",
+    job2On:"Wird getrennt gezählt. Die gesetzliche Grenze gilt nur für die Gastfamilie.",
+    plusOther:"Dazu {a} in einem anderen Job, getrennt gezählt. Insgesamt {b}.",
     save:"Speichern", del:"Dienst löschen", cancel:"Abbrechen", done:"Fertig",
     markFree:"Als freien Tag markieren", unmarkFree:"Freien Tag entfernen",
     copyTo:"Dienste kopieren nach", clearDay:"Tag leeren",
@@ -427,7 +436,7 @@ const SEED = {
      donde escribió dos horas hay rango, donde escribió una hay momento. */
   blocks:[
     {id:"s01", day:0, start:"10:00", end:"18:00", tplKey:"tplWork",  label:"Trabajo Cindy",       custom:true, count:true,  note:""},
-    {id:"s02", day:0, start:"18:30", end:"20:00", tplKey:"tplClass", label:"Clases con Karleen",  custom:true, count:false, note:""},
+    {id:"s02", day:0, start:"18:30", end:"20:00", tplKey:"tplClass", label:"Clases con Karleen",  custom:true, count:true,  job2:true, note:""},
 
     {id:"s03", day:1, start:"09:00", end:"10:00", tplKey:"tplClass", label:"Español con Adriana", custom:true, count:false, note:""},
     {id:"s04", day:1, start:"11:00", end:"21:00", tplKey:"tplWork",  label:"Trabajo Cindy",       custom:true, count:true,  note:""},
@@ -439,7 +448,7 @@ const SEED = {
     {id:"s09", day:2, start:"11:00", end:"12:00", tplKey:"tplRide",  label:"Danza de Sherry",     custom:true, count:false, note:""},
     {id:"s10", day:2, start:"11:00", end:"12:00", tplKey:"tplClass", label:"Italiano SOL",        custom:true, count:false, note:""},
     {id:"s11", day:2, start:"17:20", end:"",      tplKey:"tplRide",  label:"Salir: Clark a Ken's gym", custom:true, count:false, note:""},
-    {id:"s12", day:2, start:"18:30", end:"20:00", tplKey:"tplClass", label:"Clases con Karleen",  custom:true, count:false, note:""},
+    {id:"s12", day:2, start:"18:30", end:"20:00", tplKey:"tplClass", label:"Clases con Karleen",  custom:true, count:true,  job2:true, note:""},
 
     {id:"s13", day:3, start:"09:00", end:"10:00", tplKey:"tplClass", label:"Español con Adriana", custom:true, count:false, note:""},
     {id:"s14", day:3, start:"11:00", end:"21:00", tplKey:"tplWork",  label:"Trabajo Cindy",       custom:true, count:true,  note:""},
@@ -488,9 +497,15 @@ function mins(a, b){
   if(m <= 0) m += 1440;                     // cruza medianoche
   return m;
 }
-const counts = b => !!b.end && b.count !== false;
-const dayMins  = d => S.blocks.filter(b => b.day===d && counts(b)).reduce((n,b)=>n+mins(b.start,b.end),0);
-const weekMins = () => S.blocks.filter(counts).reduce((n,b)=>n+mins(b.start,b.end),0);
+/* El tope legal (45 h en EE.UU.) es sobre el cuidado de niños PARA LA FAMILIA
+   ANFITRIONA. Un segundo trabajo no entra en ese tope, así que se cuenta aparte:
+   mezclarlos daría un número que no significa nada. */
+const paid    = b => !!b.end && b.count !== false;
+const counts  = b => paid(b) && !b.job2;      // horas con la familia -> van al tope
+const counts2 = b => paid(b) && !!b.job2;     // horas de otro trabajo -> aparte
+const dayMins   = d => S.blocks.filter(b => b.day===d && counts(b)).reduce((n,b)=>n+mins(b.start,b.end),0);
+const weekMins  = () => S.blocks.filter(counts).reduce((n,b)=>n+mins(b.start,b.end),0);
+const otherMins = () => S.blocks.filter(counts2).reduce((n,b)=>n+mins(b.start,b.end),0);
 function fmtH(m){
   const h = Math.floor(m/60), r = m%60;
   return r === 0 ? h+" "+t("h") : h+" "+t("h")+" "+String(r).padStart(2,"0");
@@ -522,13 +537,17 @@ function render(){
 }
 
 function summary(){
-  const m = weekMins(), lim = S.limit*60;
+  const m = weekMins(), lim = S.limit*60, o = otherMins();
   const frac = lim > 0 ? Math.min(1, m/lim) : 0;
   const over = m > lim, C = 2*Math.PI*29;
   let msg = over ? t("over").replace("{n}", fmtH(m-lim))
           : (m === lim && m > 0) ? t("exact").replace("{n}", fmtH(lim))
           : t("left").replace("{n}", fmtH(lim-m));
   if(!S.blocks.length) msg = t("noneYet");
+  // El segundo trabajo va en su propia línea, nunca sumado al tope.
+  const extra = o > 0
+    ? `<div class="sum-m">${esc(t("plusOther").replace("{a}", fmtH(o)).replace("{b}", fmtH(m+o)))}</div>`
+    : "";
   return `<section class="sum">
     <svg class="ring" viewBox="0 0 66 66" aria-hidden="true">
       <circle cx="33" cy="33" r="29" fill="none" stroke="var(--fill)" stroke-width="7"/>
@@ -540,6 +559,7 @@ function summary(){
       <div class="sum-n">${esc(fmtH(m))}</div>
       <div class="sum-s">${esc(t("ofLimit").replace("{n}", S.limit+" "+t("h")))}</div>
       <div class="sum-m">${msg}</div>
+      ${extra}
     </div>
   </section>`;
 }
@@ -684,7 +704,7 @@ function openSheet(d, id){
   paintSheet();
 }
 function paintSheet(){
-  const isNew = !draft.id, hasEnd = !!draft.end, on = draft.count !== false;
+  const isNew = !draft.id, hasEnd = !!draft.end, on = draft.count !== false, j2 = !!draft.job2;
   document.getElementById("modal").innerHTML = `
   <div class="bg" id="bg"><div class="sheet" role="dialog" aria-modal="true"
        aria-label="${esc(isNew?t("newShift"):t("editShift"))}">
@@ -712,8 +732,10 @@ function paintSheet(){
     ${hasEnd?`<div class="card">
       <div class="frow"><label style="min-width:0;flex:1">${esc(t("counts"))}</label>
         <button class="sw" id="cnt" aria-pressed="${on}" aria-label="${esc(t("counts"))}"><i></i></button></div>
+      ${on?`<div class="frow"><label style="min-width:0;flex:1">${esc(t("job2"))}</label>
+        <button class="sw" id="j2" aria-pressed="${j2}" aria-label="${esc(t("job2"))}"><i></i></button></div>`:""}
     </div>
-    <p class="note" style="margin:-8px 0 12px">${esc(on?t("countsOn"):t("countsOff"))}</p>
+    <p class="note" style="margin:-8px 0 12px">${esc(on?(j2?t("job2On"):t("countsOn")):t("countsOff"))}</p>
     ${draft.end <= draft.start ? `<p class="note" style="margin:-8px 0 12px">${esc(t("crosses"))}</p>`:""}`
     :`<p class="note" style="margin:-8px 0 12px">${esc(t("hasEndOff"))}</p>`}
     <button class="btn fill" id="ok">${esc(t("save"))}</button>
@@ -788,6 +810,7 @@ function wireSheet(){
     sync(); const x = tplOf(el.dataset.tpl);
     const wasGeneric = !draft.custom;
     draft.tplKey = x.k; draft.count = x.count;
+    if(!draft.count) draft.job2 = false;
     if(draft.end){ draft.start = x.s; draft.end = x.e; }   // un momento sigue siendo un momento
     if(wasGeneric) draft.label = t(x.k);
     paintSheet();
@@ -801,7 +824,14 @@ function wireSheet(){
   });
   const cnt = m.querySelector("#cnt");
   if(cnt) cnt.addEventListener("click", () => {
-    sync(); draft.count = draft.count === false; paintSheet();
+    sync();
+    draft.count = draft.count === false;
+    if(!draft.count) draft.job2 = false;   // si no cuenta, no puede ser otro trabajo
+    paintSheet();
+  });
+  const j2b = m.querySelector("#j2");
+  if(j2b) j2b.addEventListener("click", () => {
+    sync(); draft.job2 = !draft.job2; paintSheet();
   });
   m.querySelector("#bg").addEventListener("click", e => { if(e.target.id==="bg") closeSheet(); });
   m.querySelector("#x").addEventListener("click", closeSheet);
