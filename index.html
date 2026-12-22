@@ -432,11 +432,13 @@ const icon = (g, sz) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" f
    nada guardado; a partir de ahí manda lo que ella edite. */
 const SEED = {
   country:"US", limit:45, free:[5,6],
-  /* end:"" = un momento puntual, no un rango. Se respeta tal cual lo dio ella:
-     donde escribió dos horas hay rango, donde escribió una hay momento. */
+  /* end:"" = un momento puntual, no un rango. Nada de duraciones inventadas:
+     hay rango solo donde ella dio dos horas, o donde confirmó cuánto dura
+     (las clases de italiano y las de Karleen duran 1 h). El resto, momentos.
+     job2:true = segundo trabajo, se cuenta aparte del tope de la familia. */
   blocks:[
     {id:"s01", day:0, start:"10:00", end:"18:00", tplKey:"tplWork",  label:"Trabajo Cindy",       custom:true, count:true,  note:""},
-    {id:"s02", day:0, start:"18:30", end:"20:00", tplKey:"tplClass", label:"Clases con Karleen",  custom:true, count:true,  job2:true, note:""},
+    {id:"s02", day:0, start:"18:30", end:"19:30", tplKey:"tplClass", label:"Clases con Karleen",  custom:true, count:true,  job2:true, note:""},
 
     {id:"s03", day:1, start:"09:00", end:"10:00", tplKey:"tplClass", label:"Español con Adriana", custom:true, count:false, note:""},
     {id:"s04", day:1, start:"11:00", end:"21:00", tplKey:"tplWork",  label:"Trabajo Cindy",       custom:true, count:true,  note:""},
@@ -448,17 +450,17 @@ const SEED = {
     {id:"s09", day:2, start:"11:00", end:"12:00", tplKey:"tplRide",  label:"Danza de Sherry",     custom:true, count:false, note:""},
     {id:"s10", day:2, start:"11:00", end:"12:00", tplKey:"tplClass", label:"Italiano SOL",        custom:true, count:false, note:""},
     {id:"s11", day:2, start:"17:20", end:"",      tplKey:"tplRide",  label:"Salir: Clark a Ken's gym", custom:true, count:false, note:""},
-    {id:"s12", day:2, start:"18:30", end:"20:00", tplKey:"tplClass", label:"Clases con Karleen",  custom:true, count:true,  job2:true, note:""},
+    {id:"s12", day:2, start:"18:30", end:"19:30", tplKey:"tplClass", label:"Clases con Karleen",  custom:true, count:true,  job2:true, note:""},
 
     {id:"s13", day:3, start:"09:00", end:"10:00", tplKey:"tplClass", label:"Español con Adriana", custom:true, count:false, note:""},
     {id:"s14", day:3, start:"11:00", end:"21:00", tplKey:"tplWork",  label:"Trabajo Cindy",       custom:true, count:true,  note:""},
     {id:"s15", day:3, start:"11:10", end:"",      tplKey:"tplRide",  label:"Sherry a clase de gym", custom:true, count:false, note:""},
-    {id:"s16", day:3, start:"12:30", end:"",      tplKey:"tplClass", label:"Italiano SOL",        custom:true, count:false, note:""},
+    {id:"s16", day:3, start:"12:30", end:"13:30", tplKey:"tplClass", label:"Italiano SOL",        custom:true, count:false, note:""},
     {id:"s17", day:3, start:"14:10", end:"",      tplKey:"tplRide",  label:"Salir a recoger a Sherry", custom:true, count:false, note:""},
     {id:"s18", day:3, start:"18:00", end:"",      tplKey:"tplAfter", label:"Bañar a las niñas",   custom:true, count:false, note:""},
 
     {id:"s19", day:4, start:"10:00", end:"18:00", tplKey:"tplWork",  label:"Trabajo Cindy",       custom:true, count:true,  note:"Día tranquilo en casa"},
-    {id:"s20", day:4, start:"19:00", end:"",      tplKey:"tplClass", label:"Italiano SOL",        custom:true, count:false, note:""}
+    {id:"s20", day:4, start:"19:00", end:"20:00", tplKey:"tplClass", label:"Italiano SOL",        custom:true, count:false, note:""}
   ]
 };
 
