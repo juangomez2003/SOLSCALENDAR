@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>solcalendar</title>
-<meta name="claude:search" content="solcalendar is a white and pastel weekly planner for au pairs, in Spanish, English and German. A strip of the seven days jumps to any day, a soft pink ring counts hours worked against a legal weekly limit by country, and each shift is a wide row with a pastel icon tile. Days can be marked free, copied to another day or cleared. A second screen keeps reminders, and a button exports the week to the phone's own calendar so shifts appear in the native home screen widget. Also known as a shift planner, weekly rota or au pair hours tracker.">
+<meta name="claude:search" content="solcalendar is a white and pastel weekly planner for au pairs, in Spanish, English and German. A strip of the seven days jumps to any day, a soft ring counts paid hours against a legal weekly limit by country, and each shift is a wide row with a pastel icon tile. Errands and the au pair's own language classes can be excluded from the hour total with a switch, so the count stays honest. Days can be marked free, copied to another day or cleared, and a button exports the week to the phone's own calendar so shifts appear in the native home screen widget.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,32 +13,31 @@
 <meta name="apple-mobile-web-app-title" content="solcalendar">
 <meta name="theme-color" content="#FFFFFF">
 <style>
-/* solcalendar — blanco y pasteles. Fondo blanco con un velo rosa, fichas de color
-   suave por tipo de turno, tipografía del sistema (nada que descargar).
-   Layout: título, resumen con anillo, tira para saltar de día, y un bloque por día
-   con filas anchas. Todo lo táctil mide 56 px o más. */
+/* solcalendar — blanco y pasteles muy claros. Tipografía del sistema (nada que
+   descargar). Layout: título, resumen con anillo, tira para saltar de día, y un
+   bloque por día con filas anchas. Todo lo táctil mide 56 px o más. */
 :root{
-  --bg:#FFFAFB;
+  --bg:#FFFCFD;
   --card:#FFFFFF;
   --ink:#2E2A2C;
-  --ink-2:#6B6064;
-  --ink-3:#8C8186;
-  --line:#F3E9EC;
-  --fill:#FBF3F6;
-  --rose:#F6D7E2;
+  --ink-2:#6E6367;
+  --ink-3:#938890;
+  --line:#F5EEF1;
+  --fill:#FBF6F8;
+  --rose:#FBE4EC;
   --rose-ink:#A33D63;
-  --rose-soft:#FFF1F5;
+  --rose-soft:#FFF4F8;
   --green:#2F6B45;
-  --green-soft:#DFEFE4;
-  --shadow:0 1px 2px rgba(46,42,44,.04), 0 6px 20px rgba(46,42,44,.055);
-  --f1:#F7C9D8; --i1:#9E3A5C;
-  --f2:#DCD2F0; --i2:#5B46A0;
-  --f3:#EFD0E6; --i3:#8A3A77;
-  --f4:#FBDCC9; --i4:#95552A;
-  --f5:#CFDDF4; --i5:#2F5388;
-  --f6:#CFE8D7; --i6:#2B6B42;
-  --f7:#F7EAC6; --i7:#7A5E12;
-  --f8:#FBDEE8; --i8:#A64070;
+  --green-soft:#E7F4EB;
+  --shadow:0 1px 2px rgba(46,42,44,.035), 0 6px 18px rgba(46,42,44,.045);
+  --f1:#FCE2EB; --i1:#9B3357;   /* trabajo         */
+  --f2:#E4EDFB; --i2:#2B5080;   /* llevar/recoger  */
+  --f3:#FDEFD8; --i3:#7D5A12;   /* niños tarde     */
+  --f4:#FDE9DC; --i4:#8E4F22;   /* niños mañana    */
+  --f5:#E8E8FB; --i5:#3F3F8F;   /* babysitting     */
+  --f6:#E3F3E9; --i6:#276B40;   /* casa            */
+  --f7:#F0E8FB; --i7:#5C3F96;   /* mi clase        */
+  --f8:#FDECF3; --i8:#A33D6B;   /* tiempo libre    */
   --sys:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   color-scheme:light;
 }
@@ -49,10 +48,10 @@
     --rose:#4A2534; --rose-ink:#F3B9CE; --rose-soft:#2A1A20;
     --green:#8FD6A6; --green-soft:#1C3324;
     --shadow:0 1px 2px rgba(0,0,0,.5);
-    --f1:#4A2634; --i1:#F5BFD2; --f2:#2F2748; --i2:#C9BCF0;
-    --f3:#40263C; --i3:#EDBEE0; --f4:#48301F; --i4:#F2C5A4;
-    --f5:#22304A; --i5:#B4CBEE; --f6:#20382A; --i6:#AAD6BA;
-    --f7:#3E3418; --i7:#E8D79C; --f8:#45242F; --i8:#F5BBD2;
+    --f1:#48242F; --i1:#F5C0D3; --f2:#1F2D44; --i2:#B5CCEE;
+    --f3:#3C3217; --i3:#E9D79E; --f4:#452C1D; --i4:#F1C4A6;
+    --f5:#282848; --i5:#C0C0F0; --f6:#1E3527; --i6:#A8D5B8;
+    --f7:#312447; --i7:#CCB9EE; --f8:#43222E; --i8:#F4BBD1;
     color-scheme:dark;
   }
 }
@@ -62,10 +61,10 @@
   --rose:#4A2534; --rose-ink:#F3B9CE; --rose-soft:#2A1A20;
   --green:#8FD6A6; --green-soft:#1C3324;
   --shadow:0 1px 2px rgba(0,0,0,.5);
-  --f1:#4A2634; --i1:#F5BFD2; --f2:#2F2748; --i2:#C9BCF0;
-  --f3:#40263C; --i3:#EDBEE0; --f4:#48301F; --i4:#F2C5A4;
-  --f5:#22304A; --i5:#B4CBEE; --f6:#20382A; --i6:#AAD6BA;
-  --f7:#3E3418; --i7:#E8D79C; --f8:#45242F; --i8:#F5BBD2;
+  --f1:#48242F; --i1:#F5C0D3; --f2:#1F2D44; --i2:#B5CCEE;
+  --f3:#3C3217; --i3:#E9D79E; --f4:#452C1D; --i4:#F1C4A6;
+  --f5:#282848; --i5:#C0C0F0; --f6:#1E3527; --i6:#A8D5B8;
+  --f7:#312447; --i7:#CCB9EE; --f8:#43222E; --i8:#F4BBD1;
   color-scheme:dark;
 }
 
@@ -97,7 +96,6 @@ h1{margin:0}
 .wrap{max-width:520px;margin:0 auto;padding:0 18px 24px}
 .big{font-size:33px;font-weight:700;letter-spacing:-.03em;margin:6px 0 16px}
 
-/* ---- resumen ---- */
 .sum{display:flex;align-items:center;gap:18px;background:var(--card);border-radius:20px;
   padding:20px;box-shadow:var(--shadow)}
 .ring{width:70px;height:70px;flex:none}
@@ -106,9 +104,7 @@ h1{margin:0}
 .sum-m{font-size:14.5px;color:var(--ink-2);margin-top:8px;line-height:1.35}
 .sum-m strong{color:var(--ink);font-weight:600}
 
-/* ---- tira de días ---- */
-.strip{display:flex;gap:7px;margin:14px 0 26px;overflow-x:auto;
-  scrollbar-width:none;padding-bottom:2px}
+.strip{display:flex;gap:7px;margin:14px 0 26px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .strip::-webkit-scrollbar{display:none}
 .sd{flex:1;min-width:42px;background:var(--card);border-radius:14px;padding:9px 4px 8px;
   display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:var(--shadow)}
@@ -119,16 +115,14 @@ h1{margin:0}
 .sd-b i{display:block;width:16px;height:3px;border-radius:2px}
 .sd-f{width:7px;height:7px;border-radius:50%;background:var(--green)}
 
-/* ---- bloques de día ---- */
 .grp{margin-bottom:20px}
 .ghead{display:flex;align-items:center;gap:9px;width:100%;padding:0 6px 8px;
   text-align:left;min-height:34px}
 .gh-n{font-size:16px;font-weight:600;letter-spacing:-.018em}
 .grp.today .gh-n{color:var(--rose-ink)}
 .gh-h{font-size:13.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
-.gh-e{font-size:15px;color:var(--rose-ink);font-weight:500;
-  background:var(--rose-soft);padding:7px 13px;border-radius:99px;min-height:34px;
-  display:flex;align-items:center}
+.gh-e{font-size:15px;color:var(--rose-ink);font-weight:500;background:var(--rose-soft);
+  padding:7px 13px;border-radius:99px;min-height:34px;display:flex;align-items:center}
 .card{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
 .row{display:flex;align-items:center;gap:13px;width:100%;text-align:left;
   padding:11px 14px;min-height:60px;position:relative}
@@ -136,16 +130,17 @@ h1{margin:0}
 .row:active{background:var(--fill)}
 .tile{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center}
 .rl{flex:1;min-width:0}
-.rt{font-size:16.5px;letter-spacing:-.015em;display:block}
+.rt{font-size:16.5px;letter-spacing:-.015em;display:block;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
 .rs{font-size:14px;color:var(--ink-2);margin-top:1px;display:block;
   font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.off .rs{color:var(--ink-3)}
 .chev{color:var(--ink-3);font-size:20px;line-height:1;flex:none}
 .row.add .rt{color:var(--rose-ink);font-weight:500}
 .row.add .tile{background:var(--rose-soft);color:var(--rose-ink)}
 .row.free .tile{background:var(--green-soft);color:var(--green)}
 .row.free .rt{color:var(--green);font-weight:500}
 
-/* ---- recordatorios ---- */
 .tick{width:26px;height:26px;min-width:26px;border-radius:50%;border:1.8px solid var(--ink-3);
   display:grid;place-items:center;color:#fff;margin-left:4px}
 .tick[aria-pressed="true"]{background:var(--green);border-color:var(--green)}
@@ -153,13 +148,18 @@ h1{margin:0}
 .row.done .rs{color:var(--ink-3)}
 .rx{color:var(--ink-3);font-size:22px;line-height:1;padding:4px}
 
-/* ---- campos ---- */
 .frow{display:flex;align-items:center;gap:12px;padding:8px 16px;min-height:56px;position:relative}
 .frow+.frow::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
 .frow label{font-size:16.5px;flex:none;min-width:82px}
 .frow input,.frow select{flex:1;min-width:0;background:none;border:0;padding:9px 0;
   text-align:right;color:var(--ink);min-height:38px}
 .frow input[type="text"]{text-align:left}
+.sw{width:51px;height:31px;border-radius:99px;background:var(--line);position:relative;
+  flex:none;transition:background .2s}
+.sw[aria-pressed="true"]{background:var(--green)}
+.sw i{position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;
+  background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.sw[aria-pressed="true"] i{transform:translateX(20px)}
 .note{font-size:13.5px;color:var(--ink-2);padding:9px 8px 0;line-height:1.5}
 .steps{margin:0;padding:6px 8px 2px 30px;font-size:14.5px;color:var(--ink-2);line-height:1.6}
 .steps li{margin-bottom:4px}
@@ -169,7 +169,7 @@ h1{margin:0}
   background:var(--card);color:var(--rose-ink);box-shadow:var(--shadow)}
 .btn:active{background:var(--fill)}
 .btn.fill{background:var(--rose);color:var(--rose-ink);box-shadow:none}
-.btn.fill:active{filter:brightness(.96)}
+.btn.fill:active{filter:brightness(.97)}
 .btn.red{color:#B03351}
 .btn+.btn{margin-top:10px}
 .seg{display:flex;background:var(--fill);border-radius:13px;padding:3px;margin:10px}
@@ -177,7 +177,6 @@ h1{margin:0}
 .seg button[aria-pressed="true"]{background:var(--card);box-shadow:var(--shadow);font-weight:600;color:var(--rose-ink)}
 .empty{font-size:15px;color:var(--ink-2);padding:2px 8px}
 
-/* ---- pestañas ---- */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;
   background:color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
@@ -189,8 +188,7 @@ h1{margin:0}
   min-height:54px;letter-spacing:0;border-radius:14px}
 .tabs button[aria-pressed="true"]{color:var(--rose-ink);background:var(--rose-soft)}
 
-/* ---- hoja ---- */
-.bg{position:fixed;inset:0;z-index:100;background:rgba(40,30,34,.38);
+.bg{position:fixed;inset:0;z-index:100;background:rgba(40,30,34,.36);
   display:flex;align-items:flex-end;justify-content:center;animation:f .2s ease}
 @keyframes f{from{opacity:0}to{opacity:1}}
 @keyframes r{from{transform:translateY(20px)}to{transform:translateY(0)}}
@@ -235,6 +233,10 @@ h1{margin:0}
 /* =======================================================================
    solcalendar — agenda semanal, horas y recordatorios para au pairs.
    Todo se guarda en el teléfono (localStorage). Sin cuentas, sin servidor.
+
+   Las horas: cada bloque tiene un interruptor "cuenta en mis horas".
+   Los recados que pasan DENTRO del turno (llevar al gym, bañar a las niñas)
+   y las clases propias de la chica no suman, para que el total sea el real.
    ======================================================================= */
 
 const T = {
@@ -247,8 +249,12 @@ const T = {
     dshort:["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"],
     todayTag:"Hoy", edit:"Editar", addShift:"Añadir turno", freeDay:"Día libre",
     newShift:"Nuevo turno", editShift:"Turno",
-    templates:"Tipo de turno", from:"Empieza", to:"Termina", day:"Día",
-    note:"Nota", notePh:"p. ej. Lea al cole",
+    templates:"Tipo", from:"Empieza", to:"Termina", day:"Día",
+    name:"Nombre", namePh:"p. ej. Trabajo Cindy",
+    note:"Nota", notePh:"p. ej. Salir 11:10",
+    counts:"Cuenta en mis horas",
+    countsOn:"Suma a tu total de la semana.",
+    countsOff:"No suma. Úsalo para recados dentro del turno o para tus clases.",
     save:"Guardar", del:"Borrar turno", cancel:"Cancelar", done:"Hecho",
     markFree:"Marcar como día libre", unmarkFree:"Quitar día libre",
     copyTo:"Copiar los turnos a", clearDay:"Vaciar el día",
@@ -274,9 +280,9 @@ const T = {
     restoreBtn:"Restaurar", restorePh:"Pega aquí tu copia",
     restoreOk:"Datos restaurados.", restoreBad:"No se entiende esa copia.",
     dlFail:"Aquí no se puede descargar. Abre solcalendar en el navegador.",
-    tplCare:"Niños mañana", tplSchool:"Al cole", tplPick:"Recoger",
-    tplAfter:"Niños tarde", tplNight:"Babysitting", tplHome:"Casa",
-    tplClass:"Clase de idioma", tplFree:"Tiempo libre", reminder:"Recordatorio"
+    tplWork:"Trabajo", tplCare:"Niños mañana", tplAfter:"Niños tarde",
+    tplNight:"Babysitting", tplHome:"Casa", tplRide:"Llevar o recoger",
+    tplClass:"Mi clase", tplFree:"Tiempo libre", reminder:"Recordatorio"
   },
   en:{
     tabWeek:"Week", tabRem:"Reminders", tabSet:"Settings",
@@ -287,8 +293,12 @@ const T = {
     dshort:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
     todayTag:"Today", edit:"Edit", addShift:"Add shift", freeDay:"Day off",
     newShift:"New shift", editShift:"Shift",
-    templates:"Type of shift", from:"Starts", to:"Ends", day:"Day",
-    note:"Note", notePh:"e.g. Lea to school",
+    templates:"Type", from:"Starts", to:"Ends", day:"Day",
+    name:"Name", namePh:"e.g. Work with Cindy",
+    note:"Note", notePh:"e.g. Leave at 11:10",
+    counts:"Counts in my hours",
+    countsOn:"Adds to your weekly total.",
+    countsOff:"Does not add. Use it for errands inside a shift, or your own classes.",
     save:"Save", del:"Delete shift", cancel:"Cancel", done:"Done",
     markFree:"Mark as day off", unmarkFree:"Remove day off",
     copyTo:"Copy the shifts to", clearDay:"Clear this day",
@@ -314,9 +324,9 @@ const T = {
     restoreBtn:"Restore", restorePh:"Paste your copy here",
     restoreOk:"Data restored.", restoreBad:"That copy could not be read.",
     dlFail:"Download is not available here. Open solcalendar in your browser.",
-    tplCare:"Kids morning", tplSchool:"School run", tplPick:"Pick-up",
-    tplAfter:"Kids afternoon", tplNight:"Babysitting", tplHome:"Housework",
-    tplClass:"Language class", tplFree:"Free time", reminder:"Reminder"
+    tplWork:"Work", tplCare:"Kids morning", tplAfter:"Kids afternoon",
+    tplNight:"Babysitting", tplHome:"Housework", tplRide:"Drop-off or pick-up",
+    tplClass:"My class", tplFree:"Free time", reminder:"Reminder"
   },
   de:{
     tabWeek:"Woche", tabRem:"Erinnerungen", tabSet:"Einstellungen",
@@ -327,8 +337,12 @@ const T = {
     dshort:["Mo","Di","Mi","Do","Fr","Sa","So"],
     todayTag:"Heute", edit:"Ändern", addShift:"Dienst hinzufügen", freeDay:"Freier Tag",
     newShift:"Neuer Dienst", editShift:"Dienst",
-    templates:"Art des Dienstes", from:"Beginn", to:"Ende", day:"Tag",
-    note:"Notiz", notePh:"z. B. Lea zur Schule",
+    templates:"Art", from:"Beginn", to:"Ende", day:"Tag",
+    name:"Name", namePh:"z. B. Arbeit bei Cindy",
+    note:"Notiz", notePh:"z. B. Losfahren 11:10",
+    counts:"Zählt zu meinen Stunden",
+    countsOn:"Zählt zu deiner Wochensumme.",
+    countsOff:"Zählt nicht. Für Wege im Dienst oder deine eigenen Kurse.",
     save:"Speichern", del:"Dienst löschen", cancel:"Abbrechen", done:"Fertig",
     markFree:"Als freien Tag markieren", unmarkFree:"Freien Tag entfernen",
     copyTo:"Dienste kopieren nach", clearDay:"Tag leeren",
@@ -354,15 +368,15 @@ const T = {
     restoreBtn:"Wiederherstellen", restorePh:"Kopie hier einfügen",
     restoreOk:"Daten wiederhergestellt.", restoreBad:"Diese Kopie ist unlesbar.",
     dlFail:"Hier ist kein Download möglich. Öffne solcalendar im Browser.",
-    tplCare:"Kinder morgens", tplSchool:"Zur Schule", tplPick:"Abholen",
-    tplAfter:"Kinder nachmittags", tplNight:"Babysitting", tplHome:"Haushalt",
-    tplClass:"Sprachkurs", tplFree:"Freizeit", reminder:"Erinnerung"
+    tplWork:"Arbeit", tplCare:"Kinder morgens", tplAfter:"Kinder nachmittags",
+    tplNight:"Babysitting", tplHome:"Haushalt", tplRide:"Bringen oder abholen",
+    tplClass:"Mein Kurs", tplFree:"Freizeit", reminder:"Erinnerung"
   }
 };
 
 const COUNTRIES = [
-  {c:"DE", n:"Alemania · Germany · Deutschland", h:30},
   {c:"US", n:"Estados Unidos · USA",             h:45},
+  {c:"DE", n:"Alemania · Germany · Deutschland", h:30},
   {c:"ES", n:"España · Spain · Spanien",         h:30},
   {c:"FR", n:"Francia · France · Frankreich",    h:25},
   {c:"GB", n:"Reino Unido · UK",                 h:30},
@@ -373,41 +387,80 @@ const COUNTRIES = [
   {c:"--", n:"Otro · Other · Andere",            h:30}
 ];
 
-/* Cada tipo de turno: horas por defecto, pareja de color pastel y su icono. */
 const G = {
+  clock:'<circle cx="12" cy="12" r="8.6"/><path d="M12 7.3V12l3 1.8"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
-  bag:'<path d="M5 8h14v12H5zM9 8V5.5A2.5 2.5 0 0 1 14.5 5.5V8"/>',
-  car:'<path d="M4 16v3M20 16v3M3 16h18v-4l-2-5H5l-2 5zM7 12.5h2M15 12.5h2"/>',
   dusk:'<path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 4v3M5.2 7.2 7 9M18.8 7.2 17 9"/>',
   moon:'<path d="M20 14.5A8.2 8.2 0 0 1 9.5 4 8.3 8.3 0 1 0 20 14.5Z"/>',
   home:'<path d="M4 11.5 12 4l8 7.5M6.5 10v10h11V10"/>',
+  car:'<path d="M4 16v3M20 16v3M3 16h18v-4l-2-5H5l-2 5zM7 12.5h2M15 12.5h2"/>',
   book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5zM19 18v3H6.5"/>',
   heart:'<path d="M12 20s-7-4.4-7-9.2A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.8C19 15.6 12 20 12 20Z"/>'
 };
+/* count: si por defecto suma a las horas de la semana */
 const TPL = [
-  {k:"tplCare",   s:"07:00", e:"09:00", f:"--f1", i:"--i1", g:"sun"},
-  {k:"tplSchool", s:"08:00", e:"09:00", f:"--f2", i:"--i2", g:"bag"},
-  {k:"tplPick",   s:"15:00", e:"16:00", f:"--f3", i:"--i3", g:"car"},
-  {k:"tplAfter",  s:"16:00", e:"19:00", f:"--f4", i:"--i4", g:"dusk"},
-  {k:"tplNight",  s:"20:00", e:"23:00", f:"--f5", i:"--i5", g:"moon"},
-  {k:"tplHome",   s:"10:00", e:"12:00", f:"--f6", i:"--i6", g:"home"},
-  {k:"tplClass",  s:"10:00", e:"12:00", f:"--f7", i:"--i7", g:"book"},
-  {k:"tplFree",   s:"13:00", e:"15:00", f:"--f8", i:"--i8", g:"heart"}
+  {k:"tplWork",  s:"10:00", e:"18:00", f:"--f1", i:"--i1", g:"clock", count:true},
+  {k:"tplCare",  s:"07:00", e:"09:00", f:"--f4", i:"--i4", g:"sun",   count:true},
+  {k:"tplAfter", s:"16:00", e:"19:00", f:"--f3", i:"--i3", g:"dusk",  count:true},
+  {k:"tplNight", s:"20:00", e:"23:00", f:"--f5", i:"--i5", g:"moon",  count:true},
+  {k:"tplHome",  s:"10:00", e:"12:00", f:"--f6", i:"--i6", g:"home",  count:true},
+  {k:"tplRide",  s:"08:00", e:"09:00", f:"--f2", i:"--i2", g:"car",   count:false},
+  {k:"tplClass", s:"09:00", e:"10:00", f:"--f7", i:"--i7", g:"book",  count:false},
+  {k:"tplFree",  s:"13:00", e:"15:00", f:"--f8", i:"--i8", g:"heart", count:false}
 ];
 const tplOf = k => TPL.find(x => x.k === k) || TPL[0];
 const icon = (g, sz) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none"
   stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
   aria-hidden="true">${G[g]}</svg>`;
 
+/* Horario de partida. Solo se usa la primera vez, cuando el teléfono no tiene
+   nada guardado; a partir de ahí manda lo que ella edite. */
+const SEED = {
+  country:"US", limit:45, free:[5,6],
+  blocks:[
+    {id:"s01", day:0, start:"10:00", end:"18:00", tplKey:"tplWork",  label:"Trabajo Cindy",        custom:true, count:true,  note:""},
+    {id:"s02", day:0, start:"18:30", end:"20:00", tplKey:"tplClass", label:"Clases con Karleen",   custom:true, count:false, note:""},
+
+    {id:"s03", day:1, start:"09:00", end:"10:00", tplKey:"tplClass", label:"Español con Adriana",  custom:true, count:false, note:""},
+    {id:"s04", day:1, start:"11:00", end:"21:00", tplKey:"tplWork",  label:"Trabajo Cindy",        custom:true, count:true,  note:""},
+    {id:"s05", day:1, start:"11:10", end:"12:10", tplKey:"tplRide",  label:"Gym con Sherry",       custom:true, count:false, note:"Salir 11:10"},
+    {id:"s06", day:1, start:"18:00", end:"18:45", tplKey:"tplAfter", label:"Bañar a las niñas",    custom:true, count:false, note:""},
+
+    {id:"s07", day:2, start:"10:00", end:"18:00", tplKey:"tplWork",  label:"Trabajo Cindy",        custom:true, count:true,  note:""},
+    {id:"s08", day:2, start:"10:50", end:"12:00", tplKey:"tplRide",  label:"Sherry a danza",       custom:true, count:false, note:"Salir 10:50 · clase 11–12"},
+    {id:"s09", day:2, start:"11:00", end:"12:00", tplKey:"tplClass", label:"Italiano SOL",         custom:true, count:false, note:""},
+    {id:"s10", day:2, start:"17:20", end:"18:00", tplKey:"tplRide",  label:"Clark a Ken's gym",    custom:true, count:false, note:"Salir 17:20"},
+    {id:"s11", day:2, start:"18:30", end:"20:00", tplKey:"tplClass", label:"Clases con Karleen",   custom:true, count:false, note:""},
+
+    {id:"s12", day:3, start:"09:00", end:"10:00", tplKey:"tplClass", label:"Español con Adriana",  custom:true, count:false, note:""},
+    {id:"s13", day:3, start:"11:00", end:"21:00", tplKey:"tplWork",  label:"Trabajo Cindy",        custom:true, count:true,  note:""},
+    {id:"s14", day:3, start:"11:10", end:"12:10", tplKey:"tplRide",  label:"Sherry al gym",        custom:true, count:false, note:"Salir 11:10"},
+    {id:"s15", day:3, start:"12:30", end:"13:30", tplKey:"tplClass", label:"Italiano SOL",         custom:true, count:false, note:""},
+    {id:"s16", day:3, start:"14:10", end:"15:00", tplKey:"tplRide",  label:"Recoger a Sherry",     custom:true, count:false, note:"Salir 14:10"},
+    {id:"s17", day:3, start:"18:00", end:"18:45", tplKey:"tplAfter", label:"Bañar a las niñas",    custom:true, count:false, note:""},
+
+    {id:"s18", day:4, start:"10:00", end:"18:00", tplKey:"tplWork",  label:"Trabajo Cindy",        custom:true, count:true,  note:"Día tranquilo en casa"},
+    {id:"s19", day:4, start:"19:00", end:"20:00", tplKey:"tplClass", label:"Italiano SOL",         custom:true, count:false, note:""}
+  ]
+};
+
 const KEY = "solcalendar.v1";
-const DEFAULT = {v:1, lang:null, country:"DE", limit:30, blocks:[], reminders:[], free:[], tab:"week"};
+const DEFAULT = {v:1, lang:null, country:"US", limit:45, blocks:[], reminders:[], free:[], tab:"week"};
 let S = null, draft = null, toast = null;
 
 const detectLang = () => { const l = (navigator.language||"es").slice(0,2).toLowerCase(); return T[l] ? l : "es"; };
 function load(){
   let d = null;
   try{ const raw = localStorage.getItem(KEY); if(raw) d = JSON.parse(raw); }catch(e){}
-  S = Object.assign({}, DEFAULT, d || {});
+  if(d && typeof d === "object" && Array.isArray(d.blocks)){
+    S = Object.assign({}, DEFAULT, d);
+  } else {
+    S = Object.assign({}, DEFAULT, {
+      country:SEED.country, limit:SEED.limit,
+      free:SEED.free.slice(),
+      blocks:SEED.blocks.map(b => Object.assign({}, b))
+    });
+  }
   if(!S.lang || !T[S.lang]) S.lang = detectLang();
   ["blocks","reminders","free"].forEach(k => { if(!Array.isArray(S[k])) S[k] = []; });
 }
@@ -425,7 +478,7 @@ function mins(a, b){
   if(m <= 0) m += 1440;
   return m;
 }
-const counts = b => b.tplKey !== "tplFree";
+const counts = b => b.count !== false;
 const dayMins  = d => S.blocks.filter(b => b.day===d && counts(b)).reduce((n,b)=>n+mins(b.start,b.end),0);
 const weekMins = () => S.blocks.filter(counts).reduce((n,b)=>n+mins(b.start,b.end),0);
 function fmtH(m){
@@ -504,10 +557,10 @@ function viewWeek(){
           <button class="gh-e" data-day="${d}">${esc(t("edit"))}</button>
         </div>
         <div class="card">
-          ${free?`<div class="row free"><span class="tile">
-            ${icon("heart",18)}</span><span class="rl"><span class="rt">${esc(t("freeDay"))}</span></span></div>`:""}
+          ${free?`<div class="row free"><span class="tile">${icon("heart",18)}</span>
+            <span class="rl"><span class="rt">${esc(t("freeDay"))}</span></span></div>`:""}
           ${bs.map(b=>{ const x = tplOf(b.tplKey); return `
-            <button class="row" data-edit="${esc(b.id)}">
+            <button class="row ${counts(b)?"":"off"}" data-edit="${esc(b.id)}">
               <span class="tile" style="background:var(${esc(x.f)});color:var(${esc(x.i)})">${icon(x.g,19)}</span>
               <span class="rl">
                 <span class="rt">${esc(b.label)}</span>
@@ -611,11 +664,12 @@ function viewSet(){
 function openSheet(d, id){
   const b = id ? S.blocks.find(x=>x.id===id) : null;
   draft = b ? Object.assign({}, b)
-            : {id:null, day:d, start:"07:00", end:"09:00", label:t("tplCare"), tplKey:"tplCare", note:""};
+            : {id:null, day:d, start:"10:00", end:"18:00", label:t("tplWork"),
+               tplKey:"tplWork", custom:false, count:true, note:""};
   paintSheet();
 }
 function paintSheet(){
-  const isNew = !draft.id;
+  const isNew = !draft.id, on = draft.count !== false;
   document.getElementById("modal").innerHTML = `
   <div class="bg" id="bg"><div class="sheet" role="dialog" aria-modal="true"
        aria-label="${esc(isNew?t("newShift"):t("editShift"))}">
@@ -627,13 +681,20 @@ function paintSheet(){
         style="${draft.tplKey===x.k?`background:var(${esc(x.f)});color:var(${esc(x.i)})`:""}">
         <i style="background:var(${esc(x.f)})"></i>${esc(t(x.k))}</button>`).join("")}</div></div>
     <div class="card">
+      <div class="frow"><label for="nm">${esc(t("name"))}</label>
+        <input id="nm" type="text" value="${esc(draft.label)}" placeholder="${esc(t("namePh"))}" autocomplete="off"></div>
       <div class="frow"><label for="st">${esc(t("from"))}</label><input id="st" type="time" value="${esc(draft.start)}"></div>
       <div class="frow"><label for="en">${esc(t("to"))}</label><input id="en" type="time" value="${esc(draft.end)}"></div>
       <div class="frow"><label for="dy">${esc(t("day"))}</label><select id="dy">${
         T[S.lang].days.map((n,i)=>`<option value="${i}" ${draft.day===i?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
-      <div class="frow"><label for="nt">${esc(t("note"))}</label>
-        <input id="nt" type="text" value="${esc(draft.note)}" placeholder="${esc(t("notePh"))}" autocomplete="off"></div>
+      <div class="frow"><label for="nt">${esc(t("note"))||"Nota"}</label>
+        <input id="nt" type="text" value="${esc(draft.note)}" placeholder="${esc(t("notePh"))||""}" autocomplete="off"></div>
     </div>
+    <div class="card">
+      <div class="frow"><label style="min-width:0;flex:1">${esc(t("counts"))}</label>
+        <button class="sw" id="cnt" aria-pressed="${on}" aria-label="${esc(t("counts"))}"><i></i></button></div>
+    </div>
+    <p class="note" style="margin:-8px 0 12px">${esc(on?t("countsOn"):t("countsOff"))}</p>
     ${draft.end <= draft.start ? `<p class="note" style="margin:-8px 0 12px">${esc(t("crosses"))}</p>`:""}
     <button class="btn fill" id="ok">${esc(t("save"))}</button>
     ${!isNew?`<button class="btn red" id="rm">${esc(t("del"))}</button>`:""}
@@ -691,17 +752,31 @@ const closeSheet = () => { draft = null; document.getElementById("modal").innerH
 
 function wireSheet(){
   const m = document.getElementById("modal");
-  const st=m.querySelector("#st"), en=m.querySelector("#en"), dy=m.querySelector("#dy"), nt=m.querySelector("#nt");
-  const sync = () => { draft.start=st.value||"07:00"; draft.end=en.value||"09:00"; draft.day=+dy.value; draft.note=nt.value; };
+  const nm=m.querySelector("#nm"), st=m.querySelector("#st"), en=m.querySelector("#en"),
+        dy=m.querySelector("#dy"), nt=m.querySelector("#nt");
+  const sync = () => {
+    draft.start = st.value||"00:00"; draft.end = en.value||"00:00";
+    draft.day = +dy.value; draft.note = nt.value;
+    const txt = nm.value.trim();
+    if(txt && txt !== t(draft.tplKey)){ draft.label = txt; draft.custom = true; }
+    else if(txt){ draft.label = txt; }
+  };
   m.querySelectorAll("[data-tpl]").forEach(el => el.addEventListener("click", () => {
     sync(); const x = tplOf(el.dataset.tpl);
-    draft.tplKey = x.k; draft.label = t(x.k); draft.start = x.s; draft.end = x.e; paintSheet();
+    const wasGeneric = !draft.custom;
+    draft.tplKey = x.k; draft.start = x.s; draft.end = x.e; draft.count = x.count;
+    if(wasGeneric) draft.label = t(x.k);
+    paintSheet();
   }));
   [st,en].forEach(el => el.addEventListener("change", () => { sync(); paintSheet(); }));
+  m.querySelector("#cnt").addEventListener("click", () => {
+    sync(); draft.count = draft.count === false; paintSheet();
+  });
   m.querySelector("#bg").addEventListener("click", e => { if(e.target.id==="bg") closeSheet(); });
   m.querySelector("#x").addEventListener("click", closeSheet);
   m.querySelector("#ok").addEventListener("click", () => {
     sync();
+    if(!draft.label) draft.label = t(draft.tplKey);
     if(draft.id){ const i = S.blocks.findIndex(b=>b.id===draft.id); if(i>-1) S.blocks[i] = Object.assign({}, draft); }
     else { draft.id = uid(); S.blocks.push(Object.assign({}, draft)); }
     S.free = S.free.filter(x=>x!==draft.day);
@@ -783,7 +858,8 @@ async function downloadICS(){
 function wire(){
   document.querySelectorAll("[data-lang]").forEach(el => el.addEventListener("click", () => {
     S.lang = el.dataset.lang;
-    S.blocks.forEach(b => { if(b.tplKey) b.label = t(b.tplKey); });
+    // Solo se renombran los bloques genéricos: los que ella ha bautizado se respetan.
+    S.blocks.forEach(b => { if(b.tplKey && !b.custom) b.label = t(b.tplKey); });
     save(); render();
   }));
   document.querySelectorAll("[data-tab]").forEach(el => el.addEventListener("click", () => {
@@ -854,9 +930,9 @@ addEventListener("claude:export", e => {
   const rows = [];
   T[S.lang].days.forEach((n,d) => {
     dayBlocks(d).forEach(b => rows.push({[t("day")]:n, [t("from")]:b.start, [t("to")]:b.end,
-                                         [t("templates")]:b.label, [t("note")]:b.note||""}));
+      [t("name")]:b.label, [t("counts")]:counts(b)?"✓":"", [t("note")]:b.note||""}));
     if(S.free.includes(d)) rows.push({[t("day")]:n, [t("from")]:"", [t("to")]:"",
-                                      [t("templates")]:t("freeDay"), [t("note")]:""});
+      [t("name")]:t("freeDay"), [t("counts")]:"", [t("note")]:""});
   });
   e.detail.setRows("#view", rows);
 });
