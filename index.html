@@ -512,6 +512,18 @@ function fmtH(m){
   const h = Math.floor(m/60), r = m%60;
   return r === 0 ? h+" "+t("h") : h+" "+t("h")+" "+String(r).padStart(2,"0");
 }
+/* Las horas se guardan siempre en 24 h ("18:30"), que es lo que entienden
+   <input type="time"> y el .ics. Esto es solo para mostrarlas: en español e
+   inglés salen en am/pm, como las escribe ella ("10 am", "6:30 pm"); en
+   alemán se dejan en 24 h, que allí es lo normal. */
+function fmtT(hhmm){
+  if(!hhmm) return "";
+  if(S.lang === "de") return hhmm;
+  const p = hhmm.split(":"), h = +p[0], m = +p[1];
+  if(!isFinite(h) || !isFinite(m)) return hhmm;
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return (m ? h12+":"+String(m).padStart(2,"0") : String(h12)) + (h < 12 ? " am" : " pm");
+}
 const todayIdx = () => (new Date().getDay()+6)%7;
 const dayBlocks = d => S.blocks.filter(b=>b.day===d).sort((a,b)=>a.start.localeCompare(b.start));
 function addHour(hhmm){                      // al darle duración, propone una hora
@@ -601,7 +613,7 @@ function viewWeek(){
               <span class="tile" style="background:var(${esc(x.f)});color:var(${esc(x.i)})">${icon(x.g,19)}</span>
               <span class="rl">
                 <span class="rt">${esc(b.label)}</span>
-                <span class="rs">${esc(b.start)}${b.end?" – "+esc(b.end):""}${b.note?" · "+esc(b.note):""}</span>
+                <span class="rs">${esc(fmtT(b.start))}${b.end?" – "+esc(fmtT(b.end)):""}${b.note?" · "+esc(b.note):""}</span>
               </span><span class="chev">&#8250;</span>
             </button>`;}).join("")}
           <button class="row add" data-add="${d}">
@@ -620,8 +632,8 @@ function whenLabel(r){
   try{
     const d = new Date(r.date+"T"+(r.time||"09:00"));
     const loc = {es:"es-ES", en:"en-GB", de:"de-DE"}[S.lang];
-    return d.toLocaleDateString(loc, {weekday:"short", day:"numeric", month:"short"}) + " · " + (r.time||"");
-  }catch(e){ return (r.date||"")+" "+(r.time||""); }
+    return d.toLocaleDateString(loc, {weekday:"short", day:"numeric", month:"short"}) + " · " + fmtT(r.time||"09:00");
+  }catch(e){ return (r.date||"")+" "+fmtT(r.time||""); }
 }
 
 function viewRem(){
@@ -1001,8 +1013,8 @@ window.claude?.hot?.snapshot?.(()=>S);
 addEventListener("claude:export", e => {
   const rows = [];
   T[S.lang].days.forEach((n,d) => {
-    dayBlocks(d).forEach(b => rows.push({[t("day")]:n, [t("from")]:b.start, [t("to")]:b.end,
-      [t("name")]:b.label, [t("counts")]:counts(b)?"✓":"", [t("note")]:b.note||""}));
+    dayBlocks(d).forEach(b => rows.push({[t("day")]:n, [t("from")]:fmtT(b.start), [t("to")]:fmtT(b.end),
+      [t("name")]:b.label, [t("counts")]:counts(b)?"✓":(counts2(b)?t("job2"):""), [t("note")]:b.note||""}));
     if(S.free.includes(d)) rows.push({[t("day")]:n, [t("from")]:"", [t("to")]:"",
       [t("name")]:t("freeDay"), [t("counts")]:"", [t("note")]:""});
   });
